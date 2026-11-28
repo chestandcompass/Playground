@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "build": 25,
+  "gameVersion": "1.3.0",
+  "modSourceCommit": "98467c22cb338e2d9f1f404a7cd10ca0c4ffbec5",
+  "gameAssemblySha256": "786006ede0d198f6e15a2c01f90ef9108afe694745fa0ad894e1c3ed342385b7",
+  "mod": {
+    "sha256": "dd203b53b37ae69468571be549919ab076eb577ce24ef35f6974b7bca323c49f",
+    "url": "https://github.com/robertbrania-code/Playground/releases/download/v0.1.0-preview.25/Playground.dll"
+  },
+  "loader": {
+    "sha256": "5b2b2f3d1cd42b59ec886c5bdc2663edae87a0097a4f4a8f58c0965a99dda416",
+    "url": "https://github.com/LavaGang/MelonLoader/releases/download/v0.7.3/MelonLoader.x64.zip"
+  },
+  "runtime": {
+    "sha512": "a8e493587d741dfc5ab3aeb548e8abae1bc180dfa28cc0aa4ddaf159bdd990644a97d5e987a17e25def1a41947938b0fabcfe35cf9d81df29b2619b54ec3a86c",
+    "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/6.0.36/dotnet-runtime-6.0.36-win-x64.exe"
+  }
+}

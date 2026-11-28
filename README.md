@@ -67,3 +67,7 @@ See the [release history](CHANGELOG.md) for updates and the [developer guide](DE
 Playground is licensed under **GPL-3.0**; see [LICENSE](LICENSE). Its synchronization code was adapted from [Ranching Together / pyeight](https://github.com/pyeight/SlimeRancher2Multiplayer), by **Shark (py8) and contributors**.
 
 Playground is not an official Monomi Park product and is not affiliated with or endorsed by Monomi Park. It does not include game files.
+
+## Code signing policy
+
+Current installers are unsigned. We are preparing a SignPath Foundation application; no signing service has been approved yet. See our [Code signing policy](CODE_SIGNING.md) and [Privacy information](PRIVACY.md).

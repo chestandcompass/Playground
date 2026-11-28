@@ -54,12 +54,12 @@ try {
         finally { $algorithm.Dispose(); $stream.Dispose() }
     }
     finally { $archive.Dispose() }
-    [IO.File]::WriteAllText($generated, 'namespace PlaygroundSetup { internal static class PayloadInfo { internal const string Sha256 = "' + $hash + '"; internal const string ProxySha256 = "' + $proxyHash + '"; } }')
+    [IO.File]::WriteAllText($generated, 'namespace PlaygroundSetup { internal static class PayloadInfo { internal const string Version = "' + $release.version + '.' + $release.build + '"; internal const string Sha256 = "' + $hash + '"; internal const string ProxySha256 = "' + $proxyHash + '"; } }')
     $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     & $compiler /nologo /target:winexe /platform:x64 /optimize+ /utf8output `
         /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Runtime.Serialization.dll `
         /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll `
-        "/resource:$payloadZip,Payload" /out:dist\PlaygroundSetup.exe installer\Program.cs installer\Maintenance.cs installer\GameDiscovery.cs SR2MP\Shared\Utils\UpdateRepository.cs $generated
+        "/resource:$payloadZip,Payload" /out:dist\PlaygroundSetup.exe installer\AssemblyInfo.cs installer\Program.cs installer\Maintenance.cs installer\GameDiscovery.cs SR2MP\Shared\Utils\UpdateRepository.cs $generated
     if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
     $feed.setupUrl='https://github.com/robertbrania-code/Playground/releases/download/'+$release.tag+'/PlaygroundSetup.exe'
     $feed.setupSha256=(Get-FileHash dist\PlaygroundSetup.exe -Algorithm SHA256).Hash.ToLowerInvariant()

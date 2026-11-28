@@ -55,12 +55,12 @@ namespace PlaygroundSetup
                     if (!args.Contains("--test-uninstall")) MessageBox.Show("Playground has been uninstalled. Your saves have been preserved.", "Playground");
                     return 0;
                 }
-                if (args.Contains("--verify"))
+                if (args.Contains("--verify") || args.Contains("--verify-payload"))
                 {
-                    VerifyGame(game);
+                    if (!args.Contains("--verify-payload")) VerifyGame(game);
                     string payload = ExtractPayload();
                     VerifyPayload(payload);
-                    File.WriteAllText(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "verify-result.txt"), "PASS payload, hashes and game path; no game files modified.");
+                    File.WriteAllText(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "verify-result.txt"), args.Contains("--verify-payload") ? "PASS payload and hashes; no game required or modified." : "PASS payload, hashes and game path; no game files modified.");
                     return 0;
                 }
                 if (args.Contains("--test-install"))
@@ -98,7 +98,7 @@ namespace PlaygroundSetup
             {
                 if (args.Contains("--apply-update"))
                     File.WriteAllText(Path.Combine(Argument(args, "--game"), "Playground.update-result.txt"), "ERROR: " + ex.Message);
-                else if (args.Contains("--verify") || args.Contains("--test-install") || args.Contains("--test-uninstall"))
+                else if (args.Contains("--verify") || args.Contains("--verify-payload") || args.Contains("--test-install") || args.Contains("--test-uninstall"))
                     File.WriteAllText(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "verify-error.txt"), ex.ToString());
                 else MessageBox.Show(ex.Message, "Playground", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 1;
