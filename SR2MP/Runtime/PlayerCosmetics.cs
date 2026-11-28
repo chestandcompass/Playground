@@ -19,11 +19,14 @@ internal static class PlayerCosmetics
     private static string? guestFolder;
     private static string lastLocal = "";
     private static int lastHair = -1;
+    private static PaletteDirector? localDirector;
+    private static VacPaletteTarget? localTarget;
 
     internal static void Reset()
     {
         states.Clear(); applied.Clear(); palettes = null; PlayerHair.Reset(); lastHair = -1;
         guestFolder = null; lastLocal = ""; nextPoll = nextFull = 0;
+        localDirector = null; localTarget = null;
     }
 
     internal static void Forget(string id) { states.Remove(id); applied.Remove(id); }
@@ -58,8 +61,14 @@ internal static class PlayerCosmetics
         nextPoll = Time.realtimeSinceStartup + .5f;
         try
         {
-            var director = Resources.FindObjectsOfTypeAll<PaletteDirector>().FirstOrDefault(p => p.gameObject.activeInHierarchy);
-            var target = Resources.FindObjectsOfTypeAll<VacPaletteTarget>().FirstOrDefault();
+            // Scene objects are reused while valid; a global resource search on
+            // every poll needlessly walks Unity's object registry twice a second.
+            if (localDirector == null || !localDirector.gameObject.activeInHierarchy)
+                localDirector = Resources.FindObjectsOfTypeAll<PaletteDirector>().FirstOrDefault(p => p.gameObject.activeInHierarchy);
+            if (localTarget == null)
+                localTarget = Resources.FindObjectsOfTypeAll<VacPaletteTarget>().FirstOrDefault();
+            var director = localDirector;
+            var target = localTarget;
             if (director == null || target == null) return;
             if (CoopSaveManager.GuestWorld != null && guestFolder != CoopSaveManager.GuestWorld)
             {
@@ -124,7 +133,11 @@ internal static class PlayerCosmetics
             ApplyRemote(first, blue); ApplyRemote(second, red);
             Check(Body(first).Pointer == Expected(blue).Pointer && Body(second).Pointer == Expected(red).Pointer,
                 "two real remote models keep independent Vacpack materials");
+            director.SetPalette(target, blue);
+            nextPoll = 0; Update();
             director.SetPalette(target, red);
+            nextPoll = 0; Update();
+            Check(lastLocal == red.ReferenceId, "native style changes are detected through the cached director and target");
             Check(Body(first).Pointer == Expected(blue).Pointer,
                 "changing the local native style does not recolor the remote model");
             foreach (var palette in Palettes().Values)

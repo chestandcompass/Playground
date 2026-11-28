@@ -11,6 +11,7 @@ internal sealed class ActorUpdateHandler : BasePacketHandler<ActorUpdatePacket>
 {
     protected override bool Handle(ActorUpdatePacket packet, IPEndPoint? _)
     {
+        if (IsServerSide && SR2MP.Shared.Managers.NetworkActorManager.IsHeldLocally(packet.ActorId.Value)) return false;
         if (!ActorManager.Actors.TryGetValue(packet.ActorId.Value, out var model))
             return false;
 

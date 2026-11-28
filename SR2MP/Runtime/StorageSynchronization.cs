@@ -57,9 +57,18 @@ internal static class StorageSynchronization
             {
                 var ident = data.Count == 0 ? null : ActorManager.ActorTypes[data.Identifiable];
                 var slot = ammo.Slots[index];
-                slot._id = ident; slot.MaxCount = data.MaxCount; slot.Count = data.Count;
+                // Keep correction polling, but do not repeatedly fire native
+                // setters/notifications for an already matching absolute state.
+                if (slot._id?.Pointer != ident?.Pointer) slot._id = ident;
+                if (slot.MaxCount != data.MaxCount) slot.MaxCount = data.MaxCount;
+                if (slot.Count != data.Count) slot.Count = data.Count;
                 var modelSlot = ammo._ammoModel?.Slots[index];
-                if (modelSlot != null) { modelSlot._id = ident; modelSlot.MaxCount = data.MaxCount; modelSlot.Count = data.Count; }
+                if (modelSlot != null)
+                {
+                    if (modelSlot._id?.Pointer != ident?.Pointer) modelSlot._id = ident;
+                    if (modelSlot.MaxCount != data.MaxCount) modelSlot.MaxCount = data.MaxCount;
+                    if (modelSlot.Count != data.Count) modelSlot.Count = data.Count;
+                }
             }
             return true;
         }

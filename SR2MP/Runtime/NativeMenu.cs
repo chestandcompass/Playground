@@ -739,6 +739,7 @@ internal static class NativeMenu
                 break;
             case "rules-smoke": HostWorldRules.SmokeTest(); break;
             case "storage-smoke": StorageSynchronization.SmokeTest(); break;
+            case "held-actor-smoke": HeldActorSmoke.Run(); break;
             case "gadget-smoke": HostGadgetPlacement.SmokeTest(); break;
             case "cosmetics-smoke": PlayerCosmetics.SmokeTest(); break;
             case "hair-smoke": PlayerHair.SmokeTest(); break;

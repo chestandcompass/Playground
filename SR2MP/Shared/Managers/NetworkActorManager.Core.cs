@@ -139,7 +139,6 @@ internal sealed partial class NetworkActorManager
     internal void TakeOwnershipOfNearby(bool onlyUnownedSlimes = false)
     {
         var boundsSize = new Vector3(600, 1250, 600);
-        var ownershipBoundsSize = new Vector3(200, 1250, 200);
         var bounds = new Bounds(SceneContext.Instance.player.transform.position, boundsSize);
 
         foreach (var actor in Actors.Values.ToArray())
@@ -155,29 +154,23 @@ internal sealed partial class NetworkActorManager
                 if (!actor.TryGetNetworkComponent(out var netActor))
                     continue;
 
+                // Loading another region is not permission to steal a live
+                // actor. Its owner may still be moving it with the Vacpack.
+                if (netActor.LocallyOwned || netActor.RegionMember?._hibernating == true)
+                    continue;
+                var ownerId = netActor.CurrentOwnerId;
+                var ownerExists = !string.IsNullOrEmpty(ownerId) && PlayerManager.CheckPlayerExists(ownerId);
+                if (ownerExists && netActor.OwnerRecentlyHeard)
+                    continue;
+
                 if (onlyUnownedSlimes)
                 {
-                    if (netActor.LocallyOwned)
-                        continue;
-
-                    if (netActor.RegionMember?._hibernating == true)
-                        continue;
-
-                    var ownerId = netActor.CurrentOwnerId;
-                    var ownerExists = !string.IsNullOrEmpty(ownerId) && PlayerManager.CheckPlayerExists(ownerId);
-
                     if (netActor.isPlort && !ownerExists)
                     {
                         try { Destroyer.DestroyAny(actor.GetGameObject(), "SR2MP.UnownedSlimeOwnership"); } catch { /* ignored */ }
                         continue;
                     }
 
-                    if (ownerExists
-                        && netActor.OwnerRecentlyHeard
-                        && PlayerObjects.TryGetValue(ownerId, out var playerObj)
-                        && playerObj
-                        && new Bounds(playerObj.transform.position, ownershipBoundsSize).Contains(actor.lastPosition))
-                        continue;
                 }
 
                 var actorId = netActor.ActorId;

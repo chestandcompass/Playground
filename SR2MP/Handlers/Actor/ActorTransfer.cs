@@ -11,6 +11,7 @@ internal sealed class ActorTransferHandler : BasePacketHandler<ActorTransferPack
 {
     protected override bool Handle(ActorTransferPacket packet, IPEndPoint? _)
     {
+        if (IsServerSide && NetworkActorManager.RejectHostHeldTransfer(packet)) return false;
         NetworkActorManager.ApplyOwnership(packet);
 
         return true;

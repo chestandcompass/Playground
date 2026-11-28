@@ -167,6 +167,34 @@ internal sealed partial class NetworkActorManager
         sprinkle.SetMaterial((int)material);
     }
 
+    private static int heldLookupFrame = -1;
+    private static long heldActorId;
+
+    internal static bool IsHeldLocally(long actorId, bool refresh = false)
+    {
+        if (refresh || heldLookupFrame != UnityEngine.Time.frameCount)
+        {
+            heldLookupFrame = UnityEngine.Time.frameCount;
+            heldActorId = 0;
+            var held = SceneContext.Instance?.Player?.GetComponent<PlayerItemController>()?._vacuumItem?._held;
+            if (held != null)
+            {
+                var identifiable = held.GetComponent<Identifiable>();
+                if (identifiable != null) heldActorId = identifiable.GetActorId().Value;
+            }
+        }
+        return heldActorId != 0 && heldActorId == actorId;
+    }
+
+    internal static bool RejectHostHeldTransfer(ActorTransferPacket packet)
+    {
+        if (!Main.Server.IsRunning || packet.OwnerId == LocalID || !IsHeldLocally(packet.ActorId.Value, true)) return false;
+        var correction = new ActorTransferPacket { ActorId = packet.ActorId, OwnerId = LocalID };
+        ApplyOwnership(correction);
+        Main.Server.SendToAll(correction);
+        return true;
+    }
+
     internal static void ApplyOwnership(ActorTransferPacket packet)
     {
         if (!ActorManager.Actors.TryGetValue(packet.ActorId.Value, out var actor))

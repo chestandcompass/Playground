@@ -2,6 +2,14 @@
 
 Experimental previews for Slime Rancher 2 1.3.0 on Windows x64. Online play remains under testing.
 
+## Preview 24 — smoother polling and held-object protection
+
+- Keep imported worlds available when their internal metadata differs from the selected save.
+- Reuse valid Vacpack style references instead of repeatedly searching all game resources.
+- Avoid rewriting unchanged storage contents during synchronization.
+- Preserve the host's Vacpack grip when another player requests ownership of the held object.
+- Avoid periodic takeovers from an active actor owner.
+
 ## Preview 23 — LAN hosting and multiplayer Continue
 
 - Show Continue & Host first when a multiplayer save exists, resuming the most recently saved multiplayer world.
