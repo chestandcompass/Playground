@@ -101,6 +101,7 @@ internal partial class NetworkPlayer : MonoBehaviour
     {
         if (IsLocal)
         {
+            localVac = GetComponent<PlayerItemController>()._vacuumItem.GetComponent<VacuumItem>();
             camera = GetComponent<SRCharacterController>()._cameraController.transform;
             GetComponent<PlayerItemController>()._vacuumItem.AddComponent<NetworkPlayerSound>();
         }
@@ -225,7 +226,8 @@ internal partial class NetworkPlayer : MonoBehaviour
                 forwardSpeed: animator.GetFloat(ForwardSpeed),
                 sprinting: animator.GetBool(Sprinting),
                 lookY: camera.eulerAngles.x,
-                sceneGroup: NetworkSceneManager.GetPersistentID(SystemContext.Instance.SceneLoader._currentSceneGroup)
+                sceneGroup: NetworkSceneManager.GetPersistentID(SystemContext.Instance.SceneLoader._currentSceneGroup),
+                vacState: ReadVacState()
             );
         }
         else

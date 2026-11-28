@@ -10,14 +10,26 @@ internal sealed class BaseFastForwardHandler : BasePacketHandler<FastForwardPack
 {
     protected override bool Handle(FastForwardPacket packet, IPEndPoint? _)
     {
+        // Only the host can advance shared time; client requests are ignored.
+        if (IsServerSide) return false;
         var timeDirector = SceneContext.Instance.TimeDirector;
         
         if (packet.Time <= timeDirector._worldModel.worldTime)
             return true;
 
-        HandlingPacket = true;
-        timeDirector.FastForwardTo(packet.Time);
-        HandlingPacket = false;
+        var previous = HandlingPacket;
+        var previousHostTime = GuestRespawn.ApplyingHostTime;
+        try
+        {
+            HandlingPacket = true;
+            GuestRespawn.ApplyingHostTime = true;
+            timeDirector.FastForwardTo(packet.Time);
+        }
+        finally
+        {
+            GuestRespawn.ApplyingHostTime = previousHostTime;
+            HandlingPacket = previous;
+        }
         return true;
     }
 }

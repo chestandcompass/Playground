@@ -91,6 +91,7 @@ internal static class CoopSaveManager
         HostGadgetPlacement.Reset();
         PlayerCosmetics.Reset();
         SessionGuard.Reset();
+        GuestRespawn.Reset();
         OnlineSession.Reset();
         GuestWorld = null;
         guestWasBound = false;
@@ -112,6 +113,7 @@ internal static class CoopSaveManager
         HostGadgetPlacement.Reset();
         PlayerCosmetics.Reset();
         SessionGuard.Reset();
+        GuestRespawn.Reset();
         OnlineSession.Reset();
         Role = "singleplayer";
         selectedHostName = selectedHostLabel = null;

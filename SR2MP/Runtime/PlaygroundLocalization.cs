@@ -38,7 +38,8 @@ internal static class PlaygroundLocalization
     }
 
     // Columns: en | pl | de | fr | es | pt | ru | ja | ko | zh (Simplified).
-    private const string Translations = @"Continue & Host|Kontynuuj i hostuj|Fortsetzen und hosten|Continuer et héberger|Continuar y alojar|Continuar e hospedar|Продолжить и создать сессию|続きからホストする|계속하고 호스트하기|继续并创建联机游戏
+    private const string Translations = @"Could not respawn. Rejoin to continue.|Nie udało się odrodzić. Dołącz ponownie.|Wiederbelebung fehlgeschlagen. Bitte erneut beitreten.|Réapparition impossible. Rejoignez à nouveau.|No se pudo reaparecer. Vuelve a unirte.|Não foi possível reaparecer. Entre novamente.|Не удалось возродиться. Подключитесь снова.|復活できませんでした。再参加してください。|부활하지 못했습니다. 다시 참가해 주세요.|无法重生。请重新加入。
+Continue & Host|Kontynuuj i hostuj|Fortsetzen und hosten|Continuer et héberger|Continuar y alojar|Continuar e hospedar|Продолжить и создать сессию|続きからホストする|계속하고 호스트하기|继续并创建联机游戏
 Open online lobby|Otwórz lobby online|Online-Lobby öffnen|Ouvrir un salon en ligne|Abrir sala en línea|Abrir sala online|Открыть онлайн-лобби|オンラインロビーを開く|온라인 로비 열기|创建在线大厅
 Copy online code|Kopiuj kod online|Online-Code kopieren|Copier le code en ligne|Copiar código en línea|Copiar código online|Копировать онлайн-код|オンラインコードをコピー|온라인 코드 복사|复制在线代码
 Opening online lobby...|Otwieranie lobby online...|Online-Lobby wird geöffnet...|Ouverture du salon en ligne...|Abriendo sala en línea...|Abrindo sala online...|Открытие онлайн-лобби...|オンラインロビーを開いています...|온라인 로비 여는 중...|正在创建在线大厅...

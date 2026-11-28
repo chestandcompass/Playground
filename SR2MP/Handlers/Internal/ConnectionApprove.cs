@@ -89,7 +89,10 @@ internal sealed class ConnectionApproveHandler : BasePacketHandler<ConnectionApp
         const string id = "PLAYER_SMOKE0001";
         SpawnPlayer(id, "Test player");
         var player = PlayerManager.GetPlayer(id)!;
-        player.Position = SceneContext.Instance.player.transform.position + Vector3.forward * 4;
+        var camera = Camera.main.transform;
+        var facing = Vector3.ProjectOnPlane(camera.forward, Vector3.up).normalized;
+        player.Position = SceneContext.Instance.player.transform.position + facing * 3;
+        player.Rotation = camera.eulerAngles.y + 180;
         player.SceneGroup = SR2MP.Shared.Managers.NetworkSceneManager.GetPersistentID(SystemContext.Instance.SceneLoader.CurrentSceneGroup);
         try
         {
@@ -103,6 +106,16 @@ internal sealed class ConnectionApproveHandler : BasePacketHandler<ConnectionApp
             if (marker == null || !marker.enabled || network.UsernamePanel.text != "Test player")
                 throw new InvalidOperationException("Remote player marker/name was not initialized.");
             SrLogger.LogMessage("REMOTE PLAYER SMOKE PASS: native compass marker and player name initialize after spawning");
+            network.VacpackSmoke(player);
+            var deadline = UnityEngine.Time.realtimeSinceStartup + 2;
+            while (UnityEngine.Time.realtimeSinceStartup < deadline)
+            {
+                player.VacState = 2; player.LastVacUpdate = UnityEngine.Time.realtimeSinceStartup;
+                yield return null;
+            }
+            ScreenCapture.CaptureScreenshot(Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory,
+                "Playground", "MenuTest", "vacpack-suction.png"));
+            yield return null;
         }
         finally
         {

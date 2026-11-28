@@ -15,16 +15,18 @@ internal partial class NetworkPlayer
         rightArmLower = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
         rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
         rightShoulder = animator.GetBoneTransform(HumanBodyBones.RightShoulder);
+        SetupVacpackAnimation();
     }
 
     private void AnimateArmY()
     {
         if (IsLocal || !hasAnimationController) return;
 
+        AnimateVacpack();
         rightShoulder.localRotation = Quaternion.Euler(320, 180, -ReceivedLookY + 89);
         rightHand.localRotation = Quaternion.Euler(90, 180, 0);
         rightShoulder.localPosition = new Vector3(-0.0612f, -0.1155f, 0.2556f);
         rightArmUpper.localRotation = Quaternion.identity;
-        rightArmLower.localRotation = Quaternion.Euler(0, 6, 0);
+        rightArmLower.localRotation = Quaternion.Euler(-vacBlend * (4f + Mathf.Sin(UnityEngine.Time.time * 24f) * .8f) - shotKick * 12f, 6, vacBlend * 2f);
     }
 }

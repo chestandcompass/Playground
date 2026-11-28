@@ -2,6 +2,12 @@
 
 Experimental previews for Slime Rancher 2 1.3.0 on Windows x64. Online play remains under testing.
 
+## Preview 25 — guest respawning and Vacpack motion
+
+- Guests respawn with an empty Vacpack without choosing a sleep time.
+- Only the host can sleep or advance shared time.
+- Other players can see Vacpack suction motion and shooting recoil.
+
 ## Preview 24 — smoother polling and held-object protection
 
 - Keep imported worlds available when their internal metadata differs from the selected save.

@@ -32,6 +32,9 @@ public sealed class RemotePlayer
     /// </summary>
     public int SceneGroup { get; internal set; }
 
+    public byte VacState { get; internal set; }
+    internal float LastVacUpdate;
+
     // Animation stuff
 
     /// <summary>

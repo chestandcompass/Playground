@@ -7,8 +7,15 @@ namespace SR2MP.Patches.Time;
 [HarmonyPatch(typeof(TimeDirector), nameof(TimeDirector.FastForwardTo))]
 internal static class OnFastForward
 {
-    public static void Postfix(double fastForwardUntil)
+    public static bool Prefix(out bool __state)
     {
+        __state = !GuestRespawn.IsGuest || GuestRespawn.ApplyingHostTime;
+        return __state;
+    }
+
+    public static void Postfix(double fastForwardUntil, bool __state)
+    {
+        if (!__state) return;
         NetworkGardenManager.RestoreAfterTimeSkip();
 
         if (HandlingPacket)
