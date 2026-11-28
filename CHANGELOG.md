@@ -1,12 +1,10 @@
 # Changelog
 
-Experimental previews for Slime Rancher 2 1.3.0 on Windows x64. Online play remains under testing.
+Experimental Playground previews for Slime Rancher 2 on Windows.
 
 ## Project update — 28 November 2026
 
-- Submitted Playground's application to SignPath Foundation for free installer code signing; awaiting their response.
-- Current installers remain unsigned. This documentation update does not change the game files or require reinstalling Playground.
-- See the [Code signing policy](CODE_SIGNING.md) for the current status.
+- Applied to SignPath Foundation for installer code signing. We are awaiting a response; current installers remain unsigned.
 
 ## Preview 25 — guest respawning and Vacpack motion
 
@@ -14,145 +12,128 @@ Experimental previews for Slime Rancher 2 1.3.0 on Windows x64. Online play rema
 - Only the host can sleep or advance shared time.
 - Other players can see Vacpack suction motion and shooting recoil.
 
-## Preview 24 — smoother polling and held-object protection
+## Preview 24 — Vacpack and storage improvements
 
-- Keep imported worlds available when their internal metadata differs from the selected save.
-- Reuse valid Vacpack style references instead of repeatedly searching all game resources.
-- Avoid rewriting unchanged storage contents during synchronization.
-- Preserve the host's Vacpack grip when another player requests ownership of the held object.
-- Avoid periodic takeovers from an active actor owner.
+- Reduce repeated work while keeping Vacpack styles and storage in sync.
+- Protect objects held in the host's Vacpack from being unexpectedly dropped.
+- Improve multiplayer availability for imported worlds.
 
-## Preview 23 — LAN hosting and multiplayer Continue
+## Preview 23 — LAN and Continue & Host
 
-- Show Continue & Host first when a multiplayer save exists, resuming the most recently saved multiplayer world.
-- Retry LAN discovery when world data is still loading, so an early startup delay does not permanently hide the host.
-- Keep the selected world's identity available for discovery and guest joining while native metadata is missing.
-- Save a new host world before opening its multiplayer session.
+- Improve detection of hosted worlds in the LAN game list.
+- Add Continue & Host as the first option when a multiplayer save is available.
+- Resume the most recently played multiplayer world and start hosting.
 
 ## Preview 22 — experimental online lobbies
 
-- Open a two-player online lobby from the pause menu and share its code without a VPN or port forwarding.
-- Keep LAN discovery and separate multiplayer saves.
-- Open a fresh lobby after a disconnection without leaving the host world.
-- Keep online sessions separate when reconnecting.
+- Add two-player online lobbies with shareable codes, without a VPN or router port forwarding.
+- Keep LAN play available alongside online lobbies.
+- Let the host open a fresh lobby after a disconnection while staying in the world.
 
 ## Preview 21
 
-- Rename the main-menu entry to Playground in every language.
+- Rename the main-menu entry to Playground.
 
 ## Preview 20
 
-- Manage worlds in the game's Save Files screen, with separate Singleplayer and Multiplayer tabs and six slots each.
-- Rename worlds without changing their save identity or guest progress.
-- Copy worlds in either direction, choose the destination slot, and confirm overwrites. Keep the source and a backup of the destination.
-- Keep the multiplayer status label hidden during ordinary singleplayer games.
+- Manage worlds in Save Files, with separate Singleplayer and Multiplayer tabs and six slots each.
+- Rename worlds while keeping guest progress associated with the same world.
+- Copy worlds between tabs, choose a destination slot and confirm overwrites.
+- Keep the multiplayer status label hidden in ordinary singleplayer games.
 
 ## Preview 19
 
-- Keep automatic updates working through the studio account rename.
-- Preserve compatibility with existing installers.
+- Keep automatic updates and existing installers working after the studio account rename.
 
 ## Preview 18
 
-- Fix the guest-profile load translator that could disconnect returning guests before player models and markers were created.
-- Store reference tables and checksums with new guest snapshots, retain legacy reading, and restore only personal vacuum contents.
-- Display explicit singleplayer, connecting, connected, and host-waiting states in the HUD.
-- Stop disconnected guests from continuing offline: checkpoint inventory, disable interaction, and return to the menu with an explanation.
-- Detect silent hosts and route guest disconnect cleanup through the game thread. Ignore queued client packets after disconnect.
-- Assign remote player identity before activating the model.
-- Validation: 99 automated assertions and eight native regression checks passed, including the reported legacy profile and native return to menu. A brief two-computer check confirmed remote character/marker visibility; broader multiplayer testing remains pending.
+- Fix returning guests disconnecting before other players and their markers appear.
+- Improve saving and restoring a guest's personal inventory.
+- Show multiplayer connection status during a session.
+- Return disconnected guests to the menu with an explanation.
 
 ## Preview 17
 
-- Make public documentation and all Playground installer labels, progress messages, and generated errors English.
-- Add this English release history and translate the two original Polish release descriptions.
-- Preserve in-game localization and existing gameplay behavior.
+- Make public documentation and installer messages available in English.
 
 <details>
 <summary>Older releases</summary>
 
 ## Preview 16
 
-- Add remembered hair-color selection beside the player name, with a main-menu character preview.
-- Synchronize validated hair colors, retaining original hair as the default and isolating materials from skin and other players.
-- Validation: 90 automated assertions and 40 in-game cosmetic checks passed in one instance. Menu typing and color previews were inspected; two-PC delivery remains unverified.
+- Choose a hair color beside your player name, with a character preview.
+- Remember your choice and share it with other players.
 
 ## Preview 15
 
-- Synchronize each player's native Vacpack style independently, including late-created models.
-- Remember guest styles locally per host world and restore them on reconnect.
-- Validation: 87 automated assertions and 29 cosmetic checks passed in one instance, including 23 native styles.
+- Show each player's own Vacpack style to other players.
+- Remember guest styles for each host world.
 
 ## Preview 14
 
-- Repair storage registration, delayed binding, slot definitions/order, and duplicate withdrawal notifications.
-- Reconcile guest storage using authoritative snapshots with revisions.
-- Arbitrate new gadget placement on the host, deduplicate retries, and restore stock after failed creation.
-- Validation: 87 automated assertions and 12 native checks passed: nine storage checks and three gadget-placement checks.
+- Improve storage synchronization between players.
+- Have the host handle competing gadget placement requests against the available stock.
 
 ## Preview 13
 
-- Make Tarr, feral-slime, and damage-multiplier rules host-controlled and read-only for guests.
-- Synchronize rule changes with revision checks while preserving personal settings.
-- Validation: 79 automated assertions and seven native checks passed in one instance with a simulated guest role.
+- Give the host control over Tarr, feral-slime and damage settings.
+- Share world-rule changes with guests while keeping personal settings separate.
 
 ## Preview 12
 
-- Fix Continue and Back after typing a name without repeatedly stealing native button focus.
-- Add multiplayer world display names stored separately from stable world identifiers and guest profiles.
-- Check pointer confirmation, cancellation, Enter, and remembered-name prefill in-game for that release.
+- Fix Continue and Back after entering a player name.
+- Add multiplayer world names that can change without losing guest progress.
 
 ## Preview 11
 
-- Add a native editable player-name field before hosting or joining.
-- Remember confirmed names, limit length, escape unsafe markup, and support missing characters through a system-font fallback.
+- Enter a player name before hosting or joining.
+- Remember confirmed names and improve support for different characters.
 
 ## Preview 10
 
-- Prepare guest staging saves automatically instead of showing world-creation settings when joining.
-- Skip the guest staging prologue behind Joining and reuse the staging save later.
+- Prepare joining automatically instead of asking guests to create a world.
+- Skip the introductory sequence when joining.
 
 ## Preview 9
 
-- Add LAN discovery and a native active-world browser, with version filtering and expired-host removal.
+- Find compatible active games on the local network.
 
 ## Preview 8
 
-- Resize native Playground buttons for translated captions, expanding left while preserving their right edge.
-- Wrap long captions and increase button height within screen bounds.
+- Resize Playground buttons to fit their text.
+- Wrap long captions and keep buttons within the screen.
 
 ## Preview 7
 
-- Expand Steam detection across registry views, installation records, standard locations, library files, and manifest directories.
-- Skip incomplete installations and retain manual selection when discovery is ambiguous.
+- Improve automatic detection of Steam installations.
+- Keep manual game selection available when needed.
 
 ## Preview 6
 
-- Localize native menus, help, pause, confirmations, and updates into the game's nine languages, plus a Polish catalog for an available Polish locale.
+- Translate Playground menus, help, confirmations and update messages.
 
 ## Preview 5
 
-- Add host multiplayer world deletion with a named confirmation and Cancel initially selected.
+- Delete multiplayer worlds after confirming their name.
 
 ## Preview 4
 
-- Add deliberate singleplayer world import without modifying the original save.
+- Import a singleplayer world without changing its original save.
 - Protect existing multiplayer worlds from repeated imports.
 
 ## Preview 3
 
-- Clarify clipboard joining, invitation-code help, and invalid-code feedback.
-- Defer navigation until submit callbacks finish and preserve page focus during update checks.
+- Clarify joining with copied invitation codes and improve error messages.
+- Improve menu navigation and focus.
 
 ## Preview 2
 
-- Hide the loader console while retaining file logs.
-- Add Update and Uninstall actions and a Windows installed-apps entry.
-- Preserve saves, other mods, and shared loader requirements when uninstalling.
+- Hide the loader console during normal startup.
+- Add update and uninstall options, including a Windows installed-apps entry.
+- Preserve saves and other mods when uninstalling.
 
 ## Preview 1
 
-- Introduce native host/join menus, separate multiplayer saves, local guest profiles, an installer, and public update delivery.
-- Check host creation, saving/loading, save isolation, and initial file/UDP behavior. Internet NAT traversal was not supported.
+- Introduce multiplayer menus, separate worlds, remembered guest inventories and an installer.
 
 </details>

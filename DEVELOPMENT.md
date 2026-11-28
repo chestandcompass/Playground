@@ -95,3 +95,33 @@ Validation: 122 storage assertions and 12 transport checks pass in the sanitized
 ## Code signing preparation
 
 See [signing preparation](signing/README.md) for the hosted installer review build, pinned dependencies, proposed artifact restrictions, application draft and unresolved provenance questions. The candidate workflow does not publish or sign releases and does not rebuild the game-dependent mod DLL. Existing release assets and update feed are unchanged.
+
+## Historical validation notes moved from the player changelog
+
+## Preview 18
+
+- Validation: 99 automated assertions and eight native regression checks passed, including the reported legacy profile and native return to menu. A brief two-computer check confirmed remote character/marker visibility; broader multiplayer testing remains pending.
+
+## Preview 16
+
+- Validation: 90 automated assertions and 40 in-game cosmetic checks passed in one instance. Menu typing and color previews were inspected; two-PC delivery remains unverified.
+
+## Preview 15
+
+- Validation: 87 automated assertions and 29 cosmetic checks passed in one instance, including 23 native styles.
+
+## Preview 14
+
+- Validation: 87 automated assertions and 12 native checks passed: nine storage checks and three gadget-placement checks.
+
+## Preview 13
+
+- Validation: 79 automated assertions and seven native checks passed in one instance with a simulated guest role.
+
+## Preview 12
+
+- Check pointer confirmation, cancellation, Enter, and remembered-name prefill in-game for that release.
+
+## Preview 1
+
+- Check host creation, saving/loading, save isolation, and initial file/UDP behavior. Internet NAT traversal was not supported.
