@@ -70,4 +70,4 @@ Playground is not an official Monomi Park product and is not affiliated with or 
 
 ## Code signing policy
 
-Current installers are unsigned. We are preparing a SignPath Foundation application; no signing service has been approved yet. See our [Code signing policy](CODE_SIGNING.md) and [Privacy information](PRIVACY.md).
+Current installers are unsigned. Our SignPath Foundation application was submitted on 28 November 2026 and is awaiting a response; signing has not yet been approved. See our [Code signing policy](CODE_SIGNING.md) and [Privacy information](PRIVACY.md).

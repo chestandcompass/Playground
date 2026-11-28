@@ -1,6 +1,6 @@
-# SignPath application draft
+# SignPath application reference
 
-Prepared for the maintainer to review and submit at https://signpath.org/apply. **Not submitted.** Add contact details privately in the application; do not commit them here.
+**Submitted by the maintainer on 28 November 2026 through https://signpath.org/apply; awaiting a response.** This is the preparation reference, not an exact copy of the submitted form. Contact details are intentionally excluded.
 
 Project: Playground
 

@@ -1,6 +1,6 @@
 # Signing preparation
 
-Status: **review candidate only**. There is no signing account, token, approved certificate or production signing workflow configured by this change.
+Status: **application submitted on 28 November 2026; awaiting a response. Review candidate only**. There is no signing account, token, approved certificate or production signing workflow configured by this change.
 
 ## Build the installer review candidate
 

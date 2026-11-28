@@ -2,6 +2,12 @@
 
 Experimental previews for Slime Rancher 2 1.3.0 on Windows x64. Online play remains under testing.
 
+## Project update — 28 November 2026
+
+- Submitted Playground's application to SignPath Foundation for free installer code signing; awaiting their response.
+- Current installers remain unsigned. This documentation update does not change the game files or require reinstalling Playground.
+- See the [Code signing policy](CODE_SIGNING.md) for the current status.
+
 ## Preview 25 — guest respawning and Vacpack motion
 
 - Guests respawn with an empty Vacpack without choosing a sleep time.
