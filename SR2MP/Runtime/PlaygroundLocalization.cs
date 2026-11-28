@@ -38,7 +38,8 @@ internal static class PlaygroundLocalization
     }
 
     // Columns: en | pl | de | fr | es | pt | ru | ja | ko | zh (Simplified).
-    private const string Translations = @"Open online lobby|Otwórz lobby online|Online-Lobby öffnen|Ouvrir un salon en ligne|Abrir sala en línea|Abrir sala online|Открыть онлайн-лобби|オンラインロビーを開く|온라인 로비 열기|创建在线大厅
+    private const string Translations = @"Continue & Host|Kontynuuj i hostuj|Fortsetzen und hosten|Continuer et héberger|Continuar y alojar|Continuar e hospedar|Продолжить и создать сессию|続きからホストする|계속하고 호스트하기|继续并创建联机游戏
+Open online lobby|Otwórz lobby online|Online-Lobby öffnen|Ouvrir un salon en ligne|Abrir sala en línea|Abrir sala online|Открыть онлайн-лобби|オンラインロビーを開く|온라인 로비 열기|创建在线大厅
 Copy online code|Kopiuj kod online|Online-Code kopieren|Copier le code en ligne|Copiar código en línea|Copiar código online|Копировать онлайн-код|オンラインコードをコピー|온라인 코드 복사|复制在线代码
 Opening online lobby...|Otwieranie lobby online...|Online-Lobby wird geöffnet...|Ouverture du salon en ligne...|Abriendo sala en línea...|Abrindo sala online...|Открытие онлайн-лобби...|オンラインロビーを開いています...|온라인 로비 여는 중...|正在创建在线大厅...
 Open online before friends join|Otwórz online, zanim dołączą znajomi|Online öffnen, bevor Freunde beitreten|Ouvrez le salon avant que vos amis arrivent|Abre la sala antes de que entren tus amigos|Abra a sala antes de seus amigos entrarem|Откройте лобби до входа друзей|フレンドの参加前に開いてください|친구가 참가하기 전에 열어 주세요|请在好友加入前创建在线大厅

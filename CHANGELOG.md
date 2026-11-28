@@ -2,6 +2,13 @@
 
 Experimental previews for Slime Rancher 2 1.3.0 on Windows x64. Online play remains under testing.
 
+## Preview 23 — LAN hosting and multiplayer Continue
+
+- Show Continue & Host first when a multiplayer save exists, resuming the most recently saved multiplayer world.
+- Retry LAN discovery when world data is still loading, so an early startup delay does not permanently hide the host.
+- Keep the selected world's identity available for discovery and guest joining while native metadata is missing.
+- Save a new host world before opening its multiplayer session.
+
 ## Preview 22 — experimental online lobbies
 
 - Open a two-player online lobby from the pause menu and share its code without a VPN or port forwarding.

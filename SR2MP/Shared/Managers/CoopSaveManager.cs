@@ -18,6 +18,8 @@ internal static class CoopSaveManager
     private static bool guestWasBound;
     private static bool restorePending;
     private static bool sessionActive;
+    private static string? selectedHostName;
+    private static string? selectedHostLabel;
     private static string? localAccount;
     private static string? originalDirectory;
 
@@ -82,6 +84,7 @@ internal static class CoopSaveManager
         if (role is not ("host" or "guest" or "singleplayer")) throw new ArgumentException(nameof(role));
         originalDirectory ??= Storage.savePath;
         Role = role;
+        selectedHostName = selectedHostLabel = null;
         HostWorldRules.Reset();
         StorageSynchronization.Reset();
         NetworkAmmoManager.ResetStorageRegistry();
@@ -111,6 +114,7 @@ internal static class CoopSaveManager
         SessionGuard.Reset();
         OnlineSession.Reset();
         Role = "singleplayer";
+        selectedHostName = selectedHostLabel = null;
         GuestWorld = null;
         guestWasBound = false;
         restorePending = false;
@@ -187,16 +191,26 @@ internal static class CoopSaveManager
         return false;
     }
 
+    internal static void PrepareHostWorld(string gameName, string displayName)
+    {
+        if (Role != "host" || GameHelpers.inGame || string.IsNullOrEmpty(gameName))
+            throw new InvalidOperationException("Select a host world from the menu first.");
+        selectedHostName = gameName;
+        selectedHostLabel = displayName;
+    }
+
     internal static (string id, string name) HostWorld()
     {
-        if (Role != "host") throw new InvalidOperationException("Not in a host profile.");
-        var summary = GameContext.Instance.AutoSaveDirector.TryGetCurrentGameSummary();
         var metadata = GameContext.Instance.AutoSaveDirector._currentGameMetadata;
-        if (!metadata.HasValue) throw new InvalidOperationException("Host world metadata is not ready.");
-        var saveName = metadata.Value.GameName;
-        if (string.IsNullOrEmpty(saveName)) throw new InvalidOperationException("Load a host world first.");
+        return ResolveHostWorld(metadata.HasValue ? metadata.Value.GameName : null);
+    }
+
+    internal static (string id, string name) ResolveHostWorld(string? metadataName)
+    {
+        if (Role != "host") throw new InvalidOperationException("Not in a host profile.");
+        var saveName = SR2MP.Shared.Utils.HostWorldIdentity.Resolve(metadataName, selectedHostName);
         var id = CoopFiles.Key(SR2MP.Shared.Utils.PlayerIdGenerator.GeneratePersistentPlayerId() + "|" + Profile + "|" + saveName);
-        return (id, HostDisplayName(saveName, summary == null ? saveName : summary.DisplayName));
+        return (id, HostDisplayName(saveName, selectedHostLabel ?? saveName));
     }
 
     internal static void BindGuest(string id, string name)

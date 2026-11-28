@@ -15,4 +15,5 @@
   <ItemGroup><Compile Include="../../SR2MP/Shared/Utils/WorldRuleState.cs" Link="WorldRuleState.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../../SR2MP/Shared/Utils/LatestStorageState.cs" Link="LatestStorageState.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../../SR2MP/Packets/Utils/PacketType.cs" Link="PacketType.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../SR2MP/Shared/Utils/HostWorldIdentity.cs" Link="HostWorldIdentity.cs" /></ItemGroup>
 </Project>

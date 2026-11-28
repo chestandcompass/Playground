@@ -17,6 +17,14 @@ void Check(bool value, string message)
 }
 try
 {
+    Check(SR2MP.Shared.Utils.HostWorldIdentity.Resolve(null,"saved-world") == "saved-world", "selected save retains its identity while native metadata is missing");
+    Check(SR2MP.Shared.Utils.HostWorldIdentity.Resolve("saved-world","saved-world") == "saved-world", "metadata readiness does not change guest world identity");
+    var rejectedStaleWorld = false;
+    try { SR2MP.Shared.Utils.HostWorldIdentity.Resolve("previous-world","selected-world"); } catch(InvalidOperationException) { rejectedStaleWorld = true; }
+    Check(rejectedStaleWorld, "stale metadata cannot bind a guest to the previous world");
+    var rejectedUnknownWorld = false;
+    try { SR2MP.Shared.Utils.HostWorldIdentity.Resolve(null,null); } catch(InvalidOperationException) { rejectedUnknownWorld = true; }
+    Check(rejectedUnknownWorld, "missing world identity never creates a random guest profile");
     LanDiscoveryChecks.Run(Check);
     foreach (var owner in new[] { "robertbrania-code", "chestandcompass" })
         foreach (var asset in new[] { "Playground.dll", "PlaygroundSetup.exe" })

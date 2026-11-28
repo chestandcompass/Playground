@@ -181,12 +181,38 @@ internal static class NativeMenu
 
     internal static void ShowHome()
     {
-        Page(
-            ("Create a world", CreateHost),
-            ("My worlds", ShowWorlds),
-            ("Join a friend", ShowJoin),
-            (UpdateManager.Caption, () => { UpdateManager.Activate(); ShowHome(); }),
-            ("Back", Back));
+        var options = new List<(string, Action)>();
+        Il2CppMonomiPark.SlimeRancher.Persist.Summary? latest = null;
+        var previousRole = CoopSaveManager.Role;
+        try
+        {
+            foreach (var slot in WorldSlots.Read("host"))
+                if (slot.Save != null && (latest == null || slot.Save.SaveTimestamp.CompareTo(latest.SaveTimestamp) > 0))
+                    latest = slot.Save;
+        }
+        finally { CoopSaveManager.SelectRole(previousRole, false); }
+        if (latest != null)
+        {
+            var save = latest;
+            options.Add(("Continue & Host", () =>
+            {
+                CoopSaveManager.SelectRole("host");
+                void Load()
+                {
+                    pendingHost = true;
+                    CoopSaveManager.PrepareHostWorld(save.SaveIdentifier.GameName, WorldName(save));
+                    GameContext.Instance.AutoSaveDirector.BeginLoad(save.SaveIdentifier, null);
+                }
+                if (Main.HasPlayerName) Load();
+                else AskPlayerName(Load, ShowHome);
+            }));
+        }
+        options.Add(("Create a world", CreateHost));
+        options.Add(("My worlds", ShowWorlds));
+        options.Add(("Join a friend", ShowJoin));
+        options.Add((UpdateManager.Caption, () => { UpdateManager.Activate(); ShowHome(); }));
+        options.Add(("Back", Back));
+        Page(options.ToArray());
         homeVisible = true;
     }
 
@@ -215,6 +241,7 @@ internal static class NativeMenu
             if(slot.Role == "host") AskPlayerName(() =>
             {
                 pendingHost = true;
+                CoopSaveManager.PrepareHostWorld(slot.Save!.SaveIdentifier.GameName, slot.Label);
                 GameContext.Instance.AutoSaveDirector.BeginLoad(slot.Save!.SaveIdentifier,null);
             },()=>WorldSlotMenu.Open(slot.Role));
             else native.InvokeBehavior();
@@ -343,6 +370,7 @@ internal static class NativeMenu
         ("Play: " + WorldName(save), () => AskPlayerName(() =>
         {
             pendingHost = true;
+            CoopSaveManager.PrepareHostWorld(save.SaveIdentifier.GameName, WorldName(save));
             GameContext.Instance.AutoSaveDirector.BeginLoad(save.SaveIdentifier, null);
         }, () => ShowWorldActions(save))),
         ("Rename multiplayer world", () => RenameWorld(save)),
@@ -568,6 +596,8 @@ internal static class NativeMenu
         if (pendingHost)
         {
             pendingHost = false;
+            if (!GameContext.Instance.AutoSaveDirector._currentGameMetadata.HasValue)
+                GameContext.Instance.AutoSaveDirector.SaveGameAndFlush();
             Main.Server.Start(1919, false);
         }
         else if (pendingJoin != null)
@@ -728,7 +758,14 @@ internal static class NativeMenu
                 CoopSaveManager.SelectRole("host");
                 var hostTestSlot = WorldSlots.Read("host").First(s => s.Save != null);
                 pendingHost = true;
+                CoopSaveManager.PrepareHostWorld(hostTestSlot.Save!.SaveIdentifier.GameName, hostTestSlot.Label);
                 GameContext.Instance.AutoSaveDirector.BeginLoad(hostTestSlot.Save!.SaveIdentifier, null);
+                break;
+            case "host-metadata-smoke":
+                var worldBefore = CoopSaveManager.HostWorld();
+                var delayedWorld = CoopSaveManager.ResolveHostWorld(null);
+                if (worldBefore.id != delayedWorld.id) throw new InvalidOperationException("Delayed metadata changed the world identity.");
+                SrLogger.LogMessage("HOST METADATA PASS: selected save retains the same guest identity without native metadata.");
                 break;
             case "play-selected": root!._models[0].InvokeBehavior(); break;
             case "back": Back(); break;

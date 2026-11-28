@@ -11,6 +11,8 @@ internal static class LanDiscovery
 {
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
     private static readonly LanDiscoveryTransport Transport = new();
+    private static bool hostingRequested, warned;
+    private static double nextHostAttempt;
     internal static double Now => Clock.Elapsed.TotalSeconds;
     internal static bool Browsing => Transport.IsBrowsing;
     internal static bool Searching => Transport.Searching(Now);
@@ -19,16 +21,32 @@ internal static class LanDiscovery
 
     internal static void StartHosting()
     {
+        hostingRequested = true;
+        warned = false;
+        TryStartHosting();
+    }
+
+    private static void TryStartHosting()
+    {
+        nextHostAttempt = Now + 1;
         try
         {
             var world = CoopSaveManager.HostWorld();
             Transport.StartHost(CoopSaveManager.Protocol, world.id, world.name, (ushort)Main.Server.Port);
             SrLogger.LogMessage("Playground LAN discovery is available on UDP 19190.");
         }
-        catch (Exception ex) { SrLogger.LogWarning($"LAN discovery could not start; invitation codes still work: {ex.Message}"); }
+        catch (Exception ex)
+        {
+            if (!warned) SrLogger.LogWarning($"LAN discovery is waiting and will retry: {ex.Message}");
+            warned = true;
+        }
     }
 
-    internal static void StopHosting() => Transport.StopHost();
+    internal static void StopHosting()
+    {
+        hostingRequested = false;
+        Transport.StopHost();
+    }
     internal static void StopBrowsing() => Transport.StopBrowse();
     internal static void StartBrowsing()
     {
@@ -56,7 +74,9 @@ internal static class LanDiscovery
 
     internal static void Update()
     {
-        if (Transport.IsHosting && !Main.Server.IsRunning) Transport.StopHost();
+        if (hostingRequested && !Main.Server.IsRunning) StopHosting();
+        if (hostingRequested && !Transport.IsHosting && Main.Server.IsRunning && Now >= nextHostAttempt)
+            TryStartHosting();
         Transport.Tick(Now);
         if (Transport.Error != null) Failed = true;
     }
