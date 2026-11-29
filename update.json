@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "version": "0.1.0",
-  "build": 25,
+  "build": 26,
   "gameVersion": "1.3.0",
   "channel": "preview-online",
-  "dllUrl": "https://github.com/robertbrania-code/Playground/releases/download/v0.1.0-preview.25/Playground.dll",
-  "sha256": "dd203b53b37ae69468571be549919ab076eb577ce24ef35f6974b7bca323c49f",
+  "dllUrl": "https://github.com/robertbrania-code/Playground/releases/download/v0.1.0-preview.26/Playground.dll",
+  "sha256": "e4dce9f60cfe438fc1766fbd6e4786ef8bd1b7b76ac40c64f05d4e7af4a208fa",
   "gameAssemblySha256": "786006ede0d198f6e15a2c01f90ef9108afe694745fa0ad894e1c3ed342385b7",
-  "setupUrl": "https://github.com/robertbrania-code/Playground/releases/download/v0.1.0-preview.25/PlaygroundSetup.exe",
-  "setupSha256": "f78c72fd319689a954ae3ec8512334a57008a1c67e4b8d88cbb3078aa969fde0"
+  "setupUrl": "https://github.com/robertbrania-code/Playground/releases/download/v0.1.0-preview.26/PlaygroundSetup.exe",
+  "setupSha256": "b13da5e4f4483cead5947dc7045f59b12e83a1bd053db72660e460b7f75a89cd"
 }
