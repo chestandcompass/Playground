@@ -52,7 +52,7 @@ namespace PlaygroundSetup
                 if (args.Contains("--uninstall") || args.Contains("--test-uninstall"))
                 {
                     Maintenance.Uninstall(game, args.Contains("--test-uninstall"));
-                    if (!args.Contains("--test-uninstall")) MessageBox.Show("Playground has been uninstalled. Your saves have been preserved.", "Playground");
+                    if (!args.Contains("--test-uninstall")) MessageBox.Show("Ranch Pals has been uninstalled. Your saves have been preserved.", "Ranch Pals");
                     return 0;
                 }
                 if (args.Contains("--verify") || args.Contains("--verify-payload"))
@@ -100,7 +100,7 @@ namespace PlaygroundSetup
                     File.WriteAllText(Path.Combine(Argument(args, "--game"), "Playground.update-result.txt"), "ERROR: " + ex.Message);
                 else if (args.Contains("--verify") || args.Contains("--verify-payload") || args.Contains("--test-install") || args.Contains("--test-uninstall"))
                     File.WriteAllText(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "verify-error.txt"), ex.ToString());
-                else MessageBox.Show(ex.Message, "Playground", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                else MessageBox.Show(ex.Message, "Ranch Pals", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 1;
             }
         }
@@ -165,7 +165,7 @@ namespace PlaygroundSetup
             string zip = Path.Combine(root, "payload.zip");
             using (Stream source = Assembly.GetExecutingAssembly().GetManifestResourceStream("Payload"))
             using (Stream destination = File.Create(zip)) source.CopyTo(destination);
-            if (Hash(zip) != PayloadInfo.Sha256) throw new InvalidDataException("The installer is damaged. Download it again from the Playground repository.");
+            if (Hash(zip) != PayloadInfo.Sha256) throw new InvalidDataException("The installer is damaged. Download it again from the Ranch Pals repository.");
             ExtractSafe(zip, root);
             return root;
         }
@@ -198,7 +198,7 @@ namespace PlaygroundSetup
             if (release == null || release.Schema != 1 || !Version.TryParse(release.Version, out parsed) || release.Build < 1 ||
                 release.GameVersion != "1.3.0" || !Regex.IsMatch(release.Sha256 ?? "", "^[a-fA-F0-9]{64}$") ||
                 !PlaygroundUpdates.UpdateRepository.IsReleaseUrl(release.DllUrl, "Playground.dll"))
-                throw new InvalidDataException("This Playground release is not compatible with this installer or game version.");
+                throw new InvalidDataException("This Ranch Pals release is not compatible with this installer or game version.");
         }
 
         static bool HasRuntime()
@@ -213,14 +213,14 @@ namespace PlaygroundSetup
             var release = ReadRelease(File.ReadAllBytes(Path.Combine(payload, "update.json")));
             ValidateRelease(release);
             if (Hash(Path.Combine(payload, @"Mods\Playground.dll")) != release.Sha256.ToLowerInvariant())
-                throw new InvalidDataException("The Playground checksum is invalid.");
+                throw new InvalidDataException("The Ranch Pals checksum is invalid.");
         }
 
         internal static void Install(string game, Action<string> progress, bool offline)
         {
             VerifyGame(game);
             if (Process.GetProcessesByName("SlimeRancher2").Length > 0) throw new InvalidOperationException("Close Slime Rancher 2, then run the installer again.");
-            progress("Preparing Playground...");
+            progress("Preparing Ranch Pals...");
             string payload = ExtractPayload();
             VerifyPayload(payload);
             ReleaseInfo release = ReadRelease(File.ReadAllBytes(Path.Combine(payload, "update.json")));
@@ -251,14 +251,14 @@ namespace PlaygroundSetup
                 catch (WebException) { progress("Using the release bundled with the installer..."); }
             }
             if (!Hash(Path.Combine(game, "GameAssembly.dll")).Equals(release.GameAssemblySha256, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("This Playground release requires Slime Rancher 2 version 1.3.0. The installed game has a different build.");
+                throw new InvalidOperationException("This Ranch Pals release requires Slime Rancher 2 version 1.3.0. The installed game has a different build.");
             string previousMetadata = Path.Combine(game, "Playground.version.json");
             if (File.Exists(previousMetadata))
             {
                 ReleaseInfo previous = ReadRelease(File.ReadAllBytes(previousMetadata));
                 if (new Version(previous.Version) > new Version(release.Version) ||
                     (previous.Version == release.Version && previous.Build > release.Build))
-                { progress("A newer version of Playground is already installed."); return; }
+                { progress("A newer version of Ranch Pals is already installed."); return; }
             }
             if (!HasRuntime())
             {
@@ -266,12 +266,12 @@ namespace PlaygroundSetup
                 var info = new ProcessStartInfo(Path.Combine(payload, @"Dependencies\dotnet-runtime-6.0.36-win-x64.exe"), "/install /quiet /norestart");
                 info.UseShellExecute = true;
                 using (Process process = Process.Start(info)) { process.WaitForExit(); if (process.ExitCode != 0 && process.ExitCode != 3010) throw new InvalidOperationException("Microsoft .NET installation did not complete."); }
-                if (!HasRuntime()) throw new InvalidOperationException("Restart your computer after installing Microsoft .NET, then install Playground again.");
+                if (!HasRuntime()) throw new InvalidOperationException("Restart your computer after installing Microsoft .NET, then install Ranch Pals again.");
             }
             if (Process.GetProcessesByName("SlimeRancher2").Length > 0) throw new InvalidOperationException("The game has started. Close it before installing the update.");
             string existingVersionDll = Path.Combine(game, "version.dll");
             if (File.Exists(existingVersionDll) && !Directory.Exists(Path.Combine(game, "MelonLoader")))
-                throw new InvalidOperationException("Another mod is using version.dll in this game installation. Playground will not replace that file.");
+                throw new InvalidOperationException("Another mod is using version.dll in this game installation. Ranch Pals will not replace that file.");
             string backup = Path.Combine(game, "PlaygroundBackups", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-ffff"));
             string mods = Path.Combine(game, "Mods");
             Directory.CreateDirectory(mods);
@@ -286,7 +286,7 @@ namespace PlaygroundSetup
             if (needsLoader)
             {
                 if (File.Exists(Path.Combine(game, "version.dll")) && !Directory.Exists(Path.Combine(game, "MelonLoader")))
-                    throw new InvalidOperationException("Another mod is using version.dll in this game installation. Playground will not replace that file.");
+                    throw new InvalidOperationException("Another mod is using version.dll in this game installation. Ranch Pals will not replace that file.");
                 progress("Installing the mod loader...");
                 string loader = Path.Combine(payload, "Loader");
                 Directory.CreateDirectory(loader);
@@ -306,7 +306,7 @@ namespace PlaygroundSetup
                 if (File.Exists(existingVersionDll)) { Directory.CreateDirectory(backup); File.Copy(existingVersionDll, Path.Combine(backup, "version.dll"), true); }
                 File.Copy(Path.Combine(loader, "version.dll"), existingVersionDll, true);
             }
-            progress("Installing Playground...");
+            progress("Installing Ranch Pals...");
             Maintenance.HideConsole(game);
             string destination = Path.Combine(mods, "Playground.dll");
             string pending = destination + ".pending";
@@ -323,7 +323,7 @@ namespace PlaygroundSetup
             string installedSetup = Path.Combine(game, "PlaygroundSetup.exe");
             if (!Path.GetFullPath(self).Equals(Path.GetFullPath(installedSetup), StringComparison.OrdinalIgnoreCase)) File.Copy(self, installedSetup, true);
             if (!offline) Maintenance.Register(game, release.Version + " (test " + release.Build + ")");
-            progress("Done! Playground is installed.");
+            progress("Done! Ranch Pals is installed.");
         }
     }
 
@@ -352,9 +352,9 @@ namespace PlaygroundSetup
         internal SetupWindow(string game, bool render)
         {
             requested = game; preview = render;
-            Text = "Playground"; ClientSize = new Size(580, 280); StartPosition = FormStartPosition.CenterScreen;
+            Text = "Ranch Pals"; ClientSize = new Size(580, 280); StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; BackColor = Color.FromArgb(245, 248, 250);
-            var title = new Label { Text = "Playground", Font = new Font("Segoe UI", 28, FontStyle.Bold), ForeColor = Color.FromArgb(20, 165, 188), AutoSize = true, Location = new Point(28, 22) };
+            var title = new Label { Text = "Ranch Pals", Font = new Font("Segoe UI", 28, FontStyle.Bold), ForeColor = Color.FromArgb(20, 165, 188), AutoSize = true, Location = new Point(28, 22) };
             var subtitle = new Label { Text = "An adventure together in Slime Rancher 2", Font = new Font("Segoe UI", 12), AutoSize = true, Location = new Point(32, 82) };
             status.Text = "Finding the game and preparing installation..."; status.Font = new Font("Segoe UI", 11); status.SetBounds(32, 126, 510, 44);
             progress.SetBounds(32, 181, 510, 12); progress.Style = ProgressBarStyle.Marquee;
@@ -366,7 +366,7 @@ namespace PlaygroundSetup
             remove.Click += async delegate
             {
                 action.Enabled = false; remove.Enabled = false;
-                try { await Task.Run(delegate { Maintenance.Uninstall(selected, false); }); status.Text = "Playground removed. Your saves have been preserved."; installed = false; managing = false; selected = null; action.Text = "Close"; remove.Visible = false; }
+                try { await Task.Run(delegate { Maintenance.Uninstall(selected, false); }); status.Text = "Ranch Pals removed. Your saves have been preserved."; installed = false; managing = false; selected = null; action.Text = "Close"; remove.Visible = false; }
                 catch (Exception ex) { status.Text = ex.Message; }
                 action.Enabled = true; remove.Enabled = true;
             };
@@ -387,7 +387,7 @@ namespace PlaygroundSetup
                 }
                 if (File.Exists(Path.Combine(selected, @"Mods\Playground.dll")))
                 {
-                    managing = true; status.Text = "Playground is installed. Choose Update or Uninstall.";
+                    managing = true; status.Text = "Ranch Pals is installed. Choose Update or Uninstall.";
                     progress.Style = ProgressBarStyle.Continuous; action.Text = "Update"; action.Enabled = true; remove.Visible = true; return;
                 }
                 await PerformInstall();

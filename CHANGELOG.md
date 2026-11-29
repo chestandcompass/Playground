@@ -1,6 +1,11 @@
 # Changelog
 
-Experimental Playground previews for Slime Rancher 2 on Windows.
+Experimental Ranch Pals previews for Slime Rancher 2 on Windows.
+
+## Preview 26 — Ranch Pals
+
+- Playground is now Ranch Pals. Choose **Multiplayer** in the main menu.
+- Existing worlds and updates carry over.
 
 ## Project update — 28 November 2026
 

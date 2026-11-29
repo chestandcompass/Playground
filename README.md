@@ -1,4 +1,6 @@
-# Playground
+# Ranch Pals
+
+Formerly known as Playground.
 
 An **unofficial, experimental multiplayer mod for Slime Rancher 2**, made for playing together on a local network, with an experimental online option.
 
@@ -12,11 +14,11 @@ Download **PlaygroundSetup.exe** from the [releases page](https://github.com/che
 
 The installer finds the game and installs the required components. If it cannot find your installation, select SlimeRancher2.exe when prompted.
 
-Install **the same Playground version on both computers**.
+Install **the same Ranch Pals version on both computers**.
 
 ## Play with a friend
 
-1. The host chooses **Playground**, then uses **Continue & Host** to resume the most recently saved multiplayer world, or creates or opens another world.
+1. The host chooses **Multiplayer**, then uses **Continue & Host** to resume the most recently saved multiplayer world, or creates or opens another world.
 2. The other player chooses **Join a friend → Find games on LAN**.
 3. Select the host's world, enter your name, choose your hair color, and continue.
 
@@ -56,17 +58,17 @@ World names are stored separately from game saves. Renaming a world keeps its id
 
 ## Updates and uninstalling
 
-When an update is available, Playground offers it in the game menu. You can also run the installer again. Close the game before updating, and update both computers to the same release.
+When an update is available, Ranch Pals offers it in the game menu. You can also run the installer again. Close the game before updating, and update both computers to the same release.
 
-To uninstall, reopen the installer and choose **Uninstall**, or use **Playground — Slime Rancher 2** in Windows installed apps. Your saves are kept.
+To uninstall, reopen the installer and choose **Uninstall**, or use **Ranch Pals — Slime Rancher 2** in Windows installed apps. Your saves are kept.
 
 See the [release history](CHANGELOG.md) for updates and the [developer guide](DEVELOPMENT.md) for source-code documentation.
 
 ## License and attribution
 
-Playground is licensed under **GPL-3.0**; see [LICENSE](LICENSE). Its synchronization code was adapted from [Ranching Together / pyeight](https://github.com/pyeight/SlimeRancher2Multiplayer), by **Shark (py8) and contributors**.
+Ranch Pals is licensed under **GPL-3.0**; see [LICENSE](LICENSE). Its synchronization code was adapted from [Ranching Together / pyeight](https://github.com/pyeight/SlimeRancher2Multiplayer), by **Shark (py8) and contributors**.
 
-Playground is not an official Monomi Park product and is not affiliated with or endorsed by Monomi Park. It does not include game files.
+Ranch Pals is not an official Monomi Park product and is not affiliated with or endorsed by Monomi Park. It does not include game files.
 
 ## Code signing policy
 

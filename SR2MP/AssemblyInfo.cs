@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using MelonLoader;
 
 [assembly: AssemblyTitle(BuildInfo.Name)]
@@ -11,7 +11,7 @@ using MelonLoader;
 [assembly: AssemblyFileVersion(BuildInfo.MelonVersion)]
 
 
-[assembly: MelonInfo(typeof(SR2MP.Main), "Playground", BuildInfo.Version, "Playground contributors; original multiplayer by Shark (py8)")]
+[assembly: MelonInfo(typeof(SR2MP.Main), BuildInfo.Name, BuildInfo.Version, "Playground contributors; original multiplayer by Shark (py8)")]
 [assembly: MelonGame("MonomiPark", "SlimeRancher2")]
 [assembly: HarmonyDontPatchAll]
 

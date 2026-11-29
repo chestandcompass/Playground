@@ -1,8 +1,8 @@
 # Code signing policy
 
-Playground is maintained by [Chest & Compass](https://github.com/chestandcompass).
+Ranch Pals (formerly Playground) is maintained by [Chest & Compass](https://github.com/chestandcompass).
 
-**Current status:** public releases are unsigned. Our application to SignPath Foundation was submitted on 28 November 2026 and is awaiting a response. No certificate has been granted and no SignPath signing is enabled.
+**Current status:** public releases are unsigned. Our application to SignPath Foundation under the name Playground was submitted on 28 November 2026 and is awaiting a response. No certificate has been granted and no SignPath signing is enabled.
 
 The proposed initial scope is **PlaygroundSetup.exe**, compiled from this repository on GitHub-hosted Windows runners. The review workflow is [Installer signing candidate](.github/workflows/signing-candidate.yml). Its outputs are unsigned review candidates, not replacements for public releases.
 

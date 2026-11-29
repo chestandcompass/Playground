@@ -143,7 +143,7 @@ internal static class NativeMenu
             if (MenuSmokeTest.Enabled) SrLogger.LogMessage($"Native menu item: {model.Definition.name} / {model.Label.TableEntryReference.Key}");
         }
         if (originals.Count == 0) return;
-        var entry = Item("Playground", ShowHome);
+        var entry = Item("Multiplayer", ShowHome);
         menu._models.Insert(Math.Min(1, menu._models.Count), entry);
         SrLogger.LogMessage("Playground: installed native main-menu entry.");
         var notice = SessionGuard.TakeNotice();

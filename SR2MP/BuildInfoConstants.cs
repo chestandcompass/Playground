@@ -4,7 +4,7 @@
 internal static class BuildInfo
 {
     internal const string ID = "local.playground.coop";
-    internal const string Name = "Playground";
+    internal const string Name = "Ranch Pals";
     internal const string Description = "Local Ranching Together fork with isolated multiplayer saves";
     internal const string Author = "Shark (py8)";
     internal static readonly string[] CoAuthors = null;
@@ -14,7 +14,7 @@ internal static class BuildInfo
     // Version automatically gets a -dev at the end if SR2MP is compiled by GitHub Action
     internal const string MelonVersion = "0.1.0";
     internal const string Version = "0.1.0"; // Auto-Dev_Do_not_remove
-    internal const int UpdateBuild = 25;
+    internal const int UpdateBuild = 26;
     internal const string Discord = "https://discord.com/invite/a7wfBw5feU";
     internal const string SourceCode = "https://github.com/chestandcompass/Playground";
     internal const string Nexus = "https://www.nexusmods.com/slimerancher2/mods/118";

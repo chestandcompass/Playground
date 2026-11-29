@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
-  "build": 25,
-  "tag": "v0.1.0-preview.25",
+  "build": 26,
+  "tag": "v0.1.0-preview.26",
   "gameVersion": "1.3.0",
   "channel": "preview-online"
 }

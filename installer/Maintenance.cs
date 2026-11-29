@@ -100,9 +100,9 @@ namespace PlaygroundSetup
         {
             using (RegistryKey key = Registry.CurrentUser.CreateSubKey(RegistryPath(game)))
             {
-                key.SetValue("DisplayName", "Playground — Slime Rancher 2");
+                key.SetValue("DisplayName", "Ranch Pals — Slime Rancher 2");
                 key.SetValue("DisplayVersion", version);
-                key.SetValue("Publisher", "Playground");
+                key.SetValue("Publisher", "Chest & Compass");
                 key.SetValue("InstallLocation", game);
                 key.SetValue("DisplayIcon", Path.Combine(game, "SlimeRancher2.exe"));
                 key.SetValue("UninstallString", "\"" + Path.Combine(game, "PlaygroundSetup.exe") + "\" --uninstall --game \"" + game + "\"");
@@ -114,7 +114,7 @@ namespace PlaygroundSetup
         internal static void Uninstall(string game, bool test)
         {
             Program.VerifyGame(game);
-            if (Process.GetProcessesByName("SlimeRancher2").Length > 0) throw new InvalidOperationException("Close Slime Rancher 2 przed odinstalowaniem Playground.");
+            if (Process.GetProcessesByName("SlimeRancher2").Length > 0) throw new InvalidOperationException("Close Slime Rancher 2 before uninstalling Ranch Pals.");
             InstallState state = ReadState(game);
             string backup = Path.Combine(game, "PlaygroundBackups", "uninstall-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-ffff"));
             Directory.CreateDirectory(backup);
