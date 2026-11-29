@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "version": "0.1.0",
-  "build": 25,
+  "build": 26,
   "gameVersion": "1.3.0",
-  "modSourceCommit": "98467c22cb338e2d9f1f404a7cd10ca0c4ffbec5",
+  "modSourceCommit": "26f7ab2bd606defda60ebc9587f3679762a87b7d",
   "gameAssemblySha256": "786006ede0d198f6e15a2c01f90ef9108afe694745fa0ad894e1c3ed342385b7",
   "mod": {
-    "sha256": "dd203b53b37ae69468571be549919ab076eb577ce24ef35f6974b7bca323c49f",
-    "url": "https://github.com/robertbrania-code/Playground/releases/download/v0.1.0-preview.25/Playground.dll"
+    "sha256": "e4dce9f60cfe438fc1766fbd6e4786ef8bd1b7b76ac40c64f05d4e7af4a208fa",
+    "url": "https://github.com/robertbrania-code/Playground/releases/download/v0.1.0-preview.26/Playground.dll"
   },
   "loader": {
     "sha256": "5b2b2f3d1cd42b59ec886c5bdc2663edae87a0097a4f4a8f58c0965a99dda416",

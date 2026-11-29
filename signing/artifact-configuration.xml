@@ -5,7 +5,7 @@
     <parameter name="version" required="true" />
   </parameters>
   <zip-file>
-    <pe-file path="PlaygroundSetup.exe" product-name="Playground"
+    <pe-file path="PlaygroundSetup.exe" product-name="Ranch Pals"
              company-name="Chest &amp; Compass" product-version="${version}" file-version="${version}">
       <authenticode-sign />
     </pe-file>

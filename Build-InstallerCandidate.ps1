@@ -65,7 +65,7 @@ $exe = Join-Path $work 'PlaygroundSetup.exe'
     (Join-Path $PSScriptRoot 'SR2MP/Shared/Utils/UpdateRepository.cs') $generated
 if ($LASTEXITCODE -ne 0) { throw 'Candidate installer compilation failed.' }
 $info = (Get-Item $exe).VersionInfo
-if ($info.ProductName -ne 'Playground' -or $info.CompanyName -ne 'Chest & Compass' -or $info.ProductVersion -ne $version -or $info.FileVersion -ne $version) { throw 'Installer metadata mismatch.' }
+if ($info.ProductName -ne 'Ranch Pals' -or $info.CompanyName -ne 'Chest & Compass' -or $info.ProductVersion -ne $version -or $info.FileVersion -ne $version) { throw 'Installer metadata mismatch.' }
 Copy-Item $exe (Join-Path $OutputDirectory 'PlaygroundSetup.exe') -Force
 $audit = [ordered]@{
     status='unsigned-review-candidate-not-a-release'; installerSourceCommit=((& git -C $PSScriptRoot rev-parse HEAD) -join '').Trim();
