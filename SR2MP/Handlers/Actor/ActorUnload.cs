@@ -36,7 +36,10 @@ internal sealed class ActorUnloadHandler : BasePacketHandler<ActorUnloadPacket>
             return false;
         }
         
+        // No peer in this region took over. Let a later wake claim the actor
+        // immediately instead of waiting for the old owner's silence timer.
         component.LocallyOwned = false;
+        component.CurrentOwnerId = string.Empty;
         return true;
     }
 }

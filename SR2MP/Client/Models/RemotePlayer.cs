@@ -33,7 +33,7 @@ public sealed class RemotePlayer
     public int SceneGroup { get; internal set; }
 
     public byte VacState { get; internal set; }
-    internal float LastVacUpdate;
+    internal float LastVacUpdate = float.NegativeInfinity;
 
     // Animation stuff
 

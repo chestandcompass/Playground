@@ -6,6 +6,7 @@ using Il2CppMonomiPark.SlimeRancher.Regions;
 using Il2CppMonomiPark.SlimeRancher.Slime;
 using JetBrains.Annotations;
 using SR2MP.Packets.Actor;
+using SR2MP.Shared.Managers;
 using SR2MP.Shared.Utils;
 using Delegate = Il2CppSystem.Delegate;
 using Type = Il2CppSystem.Type;
@@ -199,20 +200,34 @@ internal sealed partial class NetworkActor : MonoBehaviour
             if (actorId.Value == 0)
                 yield break;
 
-            LocallyOwned = !hibernating;
-
             if (hibernating)
+            {
+                if (!LocallyOwned)
+                    yield break;
+
+                LocallyOwned = false;
                 Main.SendToAllOrServer(new ActorUnloadPacket
                 {
                     ActorId  = actorId,
                     SenderId = LocalID
                 });
+            }
             else
-                Main.SendToAllOrServer(new ActorTransferPacket
+            {
+                // A local region waking up must not steal a newly spawned or
+                // moving actor from a peer that is still simulating it.
+                if (LocallyOwned || (CurrentOwnerId != LocalID &&
+                    PlayerManager.CheckPlayerExists(CurrentOwnerId) && OwnerRecentlyHeard))
+                    yield break;
+
+                var transfer = new ActorTransferPacket
                 {
                     ActorId = actorId,
                     OwnerId = LocalID
-                });
+                };
+                NetworkActorManager.ApplyOwnership(transfer);
+                Main.SendToAllOrServer(transfer);
+            }
         }
         catch (Exception ex)
         {

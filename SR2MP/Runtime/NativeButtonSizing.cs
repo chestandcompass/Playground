@@ -11,6 +11,22 @@ namespace SR2MP.Runtime;
 [MelonLoader.RegisterTypeInIl2Cpp]
 public sealed class PlaygroundButtonSizing : MonoBehaviour
 {
+    private Image? hiddenIcon;
+    private bool originalIconEnabled;
+
+    internal void HideIcon(Image icon)
+    {
+        hiddenIcon = icon;
+        originalIconEnabled = icon.enabled;
+        icon.enabled = false;
+    }
+
+    internal void RestoreIcon()
+    {
+        if (hiddenIcon != null) hiddenIcon.enabled = originalIconEnabled;
+        hiddenIcon = null;
+    }
+
     private TMP_Text? label;
     private UnityEngine.Localization.LocalizedString? caption;
     private string? previousLocale;
@@ -169,7 +185,11 @@ public sealed class PlaygroundButtonSizing : MonoBehaviour
         captured = false;
     }
 
-    public void OnDestroy() => Restore();
+    public void OnDestroy()
+    {
+        RestoreIcon();
+        Restore();
+    }
 }
 
 internal static class NativeButtonSizing
@@ -189,7 +209,15 @@ internal static class NativeButtonSizing
 [HarmonyPatch(typeof(MainMenuButton), nameof(MainMenuButton.BindItem))]
 internal static class MainMenuButtonSizingPatch
 {
-    internal static void Postfix(MainMenuButton __instance) => NativeButtonSizing.Bind(__instance, __instance._label);
+    internal static void Prefix(MainMenuButton __instance)
+        => __instance.GetComponent<PlaygroundButtonSizing>()?.RestoreIcon();
+
+    internal static void Postfix(MainMenuButton __instance, Il2CppMonomiPark.SlimeRancher.UI.ButtonBehavior.ButtonBehaviorModel data)
+    {
+        NativeButtonSizing.Bind(__instance, __instance._label);
+        if (data.TryCast<PlaygroundMenuItem>()?.IsInformational == true && __instance._icon != null)
+            __instance.GetComponent<PlaygroundButtonSizing>()?.HideIcon(__instance._icon);
+    }
 }
 
 [HarmonyPatch(typeof(PauseMenuButton), nameof(PauseMenuButton.BindItem))]

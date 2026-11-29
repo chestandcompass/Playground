@@ -1,6 +1,7 @@
 using System.Text;
 using HarmonyLib;
 using Il2CppMonomiPark.SlimeRancher.Persist;
+using Il2CppMonomiPark.SlimeRancher.Options;
 using MelonLoader.Utils;
 
 namespace SR2MP.Shared.Managers;
@@ -17,6 +18,8 @@ internal static class CoopSaveManager
     internal static string WorldLabel { get; private set; } = "Not connected";
     private static bool guestWasBound;
     private static bool restorePending;
+    private static ToggleOptionDefinition? guestTutorialOption;
+    private static string? savedGuestTutorialValue;
     private static bool sessionActive;
     private static string? selectedHostName;
     private static string? selectedHostLabel;
@@ -229,6 +232,45 @@ internal static class CoopSaveManager
         guestWasBound = true;
         restorePending = true;
         RestorePlayer();
+        RestoreGuestTutorialPreference(folder);
+    }
+
+    private static void RestoreGuestTutorialPreference(string folder)
+    {
+        guestTutorialOption = null;
+        savedGuestTutorialValue = null;
+        try
+        {
+            var target = GameContext.Instance.GameSettingsDirector.tutorialsEnabled;
+            var definition = Resources.FindObjectsOfTypeAll<ToggleOptionDefinition>()
+                .FirstOrDefault(option => option.TargetBool != null && option.TargetBool.Pointer == target.Pointer);
+            if (definition == null) return;
+            guestTutorialOption = definition;
+
+            var path = Path.Combine(folder, "tutorial-option.txt");
+            if (!File.Exists(path) || new FileInfo(path).Length > 256) return;
+            var value = File.ReadAllText(path);
+            if (string.IsNullOrWhiteSpace(value)) return;
+            GameState.GetGameSettingsModel().GetOptionModelFromDefinition(definition)
+                .Push(new OptionItemDataV01 { PersistenceKey = definition.ReferenceId, OptionValueKey = value });
+            savedGuestTutorialValue = value;
+        }
+        catch (Exception ex) { SrLogger.LogWarning($"Guest tutorial preference could not be restored: {ex.Message}"); }
+    }
+
+    private static void SaveGuestTutorialPreference(string folder)
+    {
+        if (guestTutorialOption == null) return;
+        try
+        {
+            var option = new OptionItemDataV01();
+            GameState.GetGameSettingsModel().GetOptionModelFromDefinition(guestTutorialOption).Pull(option);
+            var value = option.OptionValueKey;
+            if (string.IsNullOrWhiteSpace(value) || value == savedGuestTutorialValue) return;
+            CoopFiles.WriteAtomic(Path.Combine(folder, "tutorial-option.txt"), Encoding.UTF8.GetBytes(value));
+            savedGuestTutorialValue = value;
+        }
+        catch (Exception ex) { SrLogger.LogWarning($"Guest tutorial preference could not be saved: {ex.Message}"); }
     }
 
     internal static FileStorageProvider Storage
@@ -238,6 +280,7 @@ internal static class CoopSaveManager
     internal static void SavePlayer()
     {
         if (GuestWorld == null || restorePending || !Main.Client.IsJoined) return;
+        SaveGuestTutorialPreference(GuestWorld);
         CoopFiles.WriteAtomic(Path.Combine(GuestWorld, "player.bin"), GuestPlayerProfile.Capture());
     }
 

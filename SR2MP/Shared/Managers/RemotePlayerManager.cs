@@ -150,6 +150,22 @@ public sealed class RemotePlayerManager
         return players.Values.ToList();
     }
 
+    internal bool CanActivateGuestSpawner(Vector3 position, float radius, float now)
+    {
+        var hasPeer = false;
+        var radiusSquared = radius * radius;
+        foreach (var entry in players)
+        {
+            var peer = entry.Value;
+            if (peer.PlayerId == LocalID) continue;
+            hasPeer = true;
+            if (now - peer.LastVacUpdate > 1f || (peer.Position - position).sqrMagnitude <= radiusSquared)
+                return false;
+        }
+
+        return hasPeer;
+    }
+
     internal void Clear()
     {
         var allPlayers = players.Keys.ToList();

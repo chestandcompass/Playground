@@ -22,10 +22,10 @@ namespace SR2MP.Runtime;
 public sealed class PlaygroundMenuItem : ButtonBehaviorModel
 {
     private LocalizedString caption = null!;
-    private Action action = null!;
+    private Action? action;
     public PlaygroundMenuItem(IntPtr pointer) : base(pointer) { }
     [HideFromIl2Cpp]
-    public PlaygroundMenuItem(ButtonBehaviorDefinition definition, string text, Action onClick)
+    public PlaygroundMenuItem(ButtonBehaviorDefinition definition, string text, Action? onClick)
         : base(ClassInjector.DerivedConstructorPointer<PlaygroundMenuItem>())
     {
         ClassInjector.DerivedConstructorBody(this);
@@ -34,6 +34,7 @@ public sealed class PlaygroundMenuItem : ButtonBehaviorModel
         action = onClick;
     }
     public override LocalizedString Label => caption;
+    internal bool IsInformational => action == null;
     [HideFromIl2Cpp]
     internal void SetCaption(string text)
     {
@@ -43,7 +44,7 @@ public sealed class PlaygroundMenuItem : ButtonBehaviorModel
     }
     public override void InvokeBehavior()
     {
-        NativeMenu.Navigate(action);
+        if (action != null) NativeMenu.Navigate(action);
     }
 }
 
@@ -150,10 +151,10 @@ internal static class NativeMenu
         if (notice != null) Navigate(() => Page((notice, ShowHome), ("Back", ShowHome)), false);
     }
 
-    private static PlaygroundMenuItem Item(string text, Action action)
+    private static PlaygroundMenuItem Item(string text, Action? action)
     {
         var revision = pageRevision;
-        var item = new PlaygroundMenuItem(originals[0].Definition, text, () =>
+        var item = new PlaygroundMenuItem(originals[0].Definition, text, action == null ? null : () =>
         {
             if (revision == pageRevision) action();
         });
@@ -161,7 +162,7 @@ internal static class NativeMenu
         return item;
     }
 
-    private static void Page(params (string text, Action action)[] options)
+    private static void Page(params (string text, Action? action)[] options)
     {
         if (root == null) return;
         PlayerNameEntry.Close();
@@ -181,7 +182,7 @@ internal static class NativeMenu
 
     internal static void ShowHome()
     {
-        var options = new List<(string, Action)>();
+        var options = new List<(string, Action?)>();
         Il2CppMonomiPark.SlimeRancher.Persist.Summary? latest = null;
         var previousRole = CoopSaveManager.Role;
         try
@@ -258,11 +259,11 @@ internal static class NativeMenu
         var from=L(source.Role=="host"?"Multiplayer":"Singleplayer")+" "+(source.Index+1)+": "+source.Label;
         var to=L(target.Role=="host"?"Multiplayer":"Singleplayer")+" "+(target.Index+1)+": "+(target.Save==null?L("Empty"):target.Label);
         Page(("Cancel",()=>WorldSlotMenu.Open(target.Role,source)),
-            ("Copy from: "+from,()=>{}), ("Copy to: "+to,()=>{}),
+            ("Copy from: "+from,null), ("Copy to: "+to,null),
             (target.Save==null?"Confirm copy":"Confirm overwrite",()=>
             {
                 WorldSlots.Copy(source,target);
-                Page(("World copied",()=>WorldSlotMenu.Open(target.Role)),("Continue",()=>WorldSlotMenu.Open(target.Role)));
+                Page(("World copied",null),("Continue",()=>WorldSlotMenu.Open(target.Role)));
             }));
     }
 
@@ -420,7 +421,7 @@ internal static class NativeMenu
 
     private static void RenderLanGames()
     {
-        var options = new List<(string, Action)>();
+        var options = new List<(string, Action?)>();
         var worlds = LanDiscovery.Worlds.OrderBy(w => w.Name, StringComparer.CurrentCulture).ThenBy(w => w.Id).ToArray();
         if (lanOffset >= worlds.Length) lanOffset = 0;
         foreach (var world in worlds.Skip(lanOffset).Take(3))
@@ -432,7 +433,7 @@ internal static class NativeMenu
                 StartJoin(JoinCode.Encode(current.Address, current.Port));
             }));
         if (worlds.Length == 0) options.Add((LanDiscovery.Failed ? "LAN search unavailable — try again"
-            : LanDiscovery.Searching ? "Searching for LAN games..." : "No games found — same Wi-Fi and version?", ShowLanGames));
+            : LanDiscovery.Searching ? "Searching for LAN games..." : "No games found — same Wi-Fi and version?", null));
         if (worlds.Length > 3) options.Add(("Next games", () => { lanOffset = (lanOffset + 3) % worlds.Length; RenderLanGames(); }));
         options.Add(("Refresh LAN games", ShowLanGames));
         options.Add(("Back", ShowJoin));
@@ -466,7 +467,7 @@ internal static class NativeMenu
     private static void ShowImportWorlds()
     {
         CoopSaveManager.SelectRole("singleplayer");
-        var options = new List<(string, Action)>();
+        var options = new List<(string, Action?)>();
         foreach (var group in GameContext.Instance.AutoSaveDirector.AvailableGamesByGameName())
         {
             Il2CppMonomiPark.SlimeRancher.Persist.Summary? latest = null;
@@ -485,14 +486,14 @@ internal static class NativeMenu
                 ("Original stays unchanged — go back", ShowImportWorlds))));
         }
         if (options.Count == 0)
-            options.Add(("No singleplayer saves found", ShowHome));
+            options.Add(("No singleplayer saves found", null));
         options.Add(("Back", ShowHome));
         Page(options.ToArray());
     }
 
     private static void ShowJoinHelp() => Page(
-        ("Online: host pauses and opens an online lobby", ShowJoinHelp),
-        ("Copy the received code (Ctrl+C)", ShowJoinHelp),
+        ("Online: host pauses and opens an online lobby", null),
+        ("Copy the received code (Ctrl+C)", null),
         ("Paste code and join", JoinCopiedCode),
         ("Back", ShowJoin));
 
@@ -501,7 +502,7 @@ internal static class NativeMenu
         var code = GUIUtility.systemCopyBuffer.Trim();
         if (!OnlineLobbyClient.TryToken(code, out _) && !JoinCode.TryDecode(code, out _, out _, out _))
         {
-            Page(("No valid code — copy it first (Ctrl+C)", ShowJoinHelp),
+            Page(("No valid code — copy it first (Ctrl+C)", null),
                 ("Paste again and join", JoinCopiedCode),
                 ("Back", ShowJoin));
             return;
@@ -520,7 +521,7 @@ internal static class NativeMenu
         CoopSaveManager.SelectRole("guest");
         pendingJoin = code;
         joinLoading = true;
-        Page(("Joining...", () => { }));
+        Page(("Joining...", null));
         // Do not open NewGameOptionsUIRoot: guests do not configure the host's
         // world. Build the native default settings directly in guest-only storage.
         var staging = GameContext.Instance.AutoSaveDirector.GetSaveToContinue();

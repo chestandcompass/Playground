@@ -2,6 +2,13 @@
 
 Experimental Ranch Pals previews for Slime Rancher 2 on Windows.
 
+## Preview 27 — smoother co-op and guest settings
+
+- Reduce brief freezes when players see slimes and plorts moving across the world.
+- Remember each guest’s tutorial preference for the world they join.
+- Reduce overlapping wild spawns when players explore the same area.
+- Hide arrows on informational menu rows.
+
 ## Preview 26 — Ranch Pals
 
 - Playground is now Ranch Pals. Choose **Multiplayer** in the main menu.

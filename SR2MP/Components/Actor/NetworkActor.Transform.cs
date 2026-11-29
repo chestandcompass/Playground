@@ -1,4 +1,4 @@
-﻿using SR2MP.Packets.Actor;
+using SR2MP.Packets.Actor;
 using SR2MP.Shared.Utils;
 
 namespace SR2MP.Components.Actor;
@@ -19,6 +19,8 @@ internal sealed partial class NetworkActor
     public float interpolationEnd;
 
     private const int ForceSendInterval = 10;
+    private const float MaxMotionPredictionSeconds = 0.15f;
+    private const float MaxMotionPredictionDistance = 0.75f;
     private int skippedUpdates;
     private bool staggerInitialized;
 
@@ -54,7 +56,13 @@ internal sealed partial class NetworkActor
         }
         else
         {
-            transform.position = nextPosition;
+            // Bridge a short gap between movement packets without simulating
+            // collisions or letting a remote object drift indefinitely.
+            var extraTime = Mathf.Min(now - interpolationEnd, MaxMotionPredictionSeconds);
+            var offset = RegionMember?._hibernating == true
+                ? Vector3.zero
+                : Vector3.ClampMagnitude(savedVelocity * extraTime, MaxMotionPredictionDistance);
+            transform.position = nextPosition + offset;
             transform.rotation = nextRotation;
         }
 
