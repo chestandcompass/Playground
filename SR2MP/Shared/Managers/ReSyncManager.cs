@@ -446,6 +446,14 @@ internal sealed class ReSyncManager
             actorsList.Add(NetworkActorManager.CreateInitialActor(model));
         }
 
+        // A saved slime can be in an unloaded region and have no network component yet.
+        foreach (var actor in GameState.identifiables)
+        {
+            var model = actor.value;
+            if (!ActorManager.Actors.ContainsKey(model.actorId.Value) && model.TryCast<SlimeModel>() != null)
+                actorsList.Add(NetworkActorManager.CreateInitialActor(model));
+        }
+
         foreach (var model in GameState.AllGadgets())
         {
             if (!model.TryCast<GadgetModel>(out var gadget))

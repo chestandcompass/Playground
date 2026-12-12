@@ -1,5 +1,6 @@
 using System.Net;
 using Il2CppMonomiPark.SlimeRancher.Event;
+using Il2CppMonomiPark.SlimeRancher.UI.Map;
 using SR2MP.Handlers.Internal;
 using SR2MP.Packets.Loading;
 using SR2MP.Packets.Utils;
@@ -26,6 +27,12 @@ internal sealed class InitialMapLoadHandler : BasePacketHandler<InitialMapPacket
                 updatedRealTime = 0,
                 updatedGameTime = 0
             };
+        }
+
+        foreach (var activator in UnityEngine.Object.FindObjectsOfType<MapNodeActivator>())
+        {
+            if (activator._fogRevealEvent && dict.ContainsKey(activator._fogRevealEvent.DataKey))
+                activator.StartCoroutine(activator.ActivateHologramAnimation());
         }
 
         return false;
