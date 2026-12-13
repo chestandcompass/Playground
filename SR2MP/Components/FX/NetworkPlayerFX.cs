@@ -12,7 +12,7 @@ internal sealed class NetworkPlayerFX : MonoBehaviour
     [UsedImplicitly]
     public void OnEnable()
     {
-        if (HandlingPacket)
+        if (!Main.Server.IsRunning || HandlingPacket)
             return;
 
         var packet = new PlayerFXPacket

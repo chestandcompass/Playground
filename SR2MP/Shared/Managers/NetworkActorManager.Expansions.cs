@@ -204,37 +204,7 @@ internal sealed partial class NetworkActorManager
             return;
         
         component.CurrentOwnerId = packet.OwnerId;
-
-        var locallyOwned = packet.OwnerId == LocalID;
-
-        if (!locallyOwned)
-        {
-            try
-            {
-                var player = SceneContext.Instance.Player;
-                var gameObject = actor.GetGameObject();
-
-                if (player && gameObject)
-                {
-                    var vacItem = player.GetComponent<PlayerItemController>()._vacuumItem;
-
-                    if (vacItem && vacItem._held == gameObject)
-                    {
-                        vacItem.LockJoint.connectedBody = null;
-                        vacItem._held = null;
-                        vacItem.SetHeldRad(0f);
-                        vacItem._vacMode = VacuumItem.VacMode.NONE;
-                        gameObject.GetComponent<Vacuumable>().Release();
-                    }
-                }
-            }
-            catch (Exception exception)
-            {
-                SrLogger.LogDebug($"Failed to release actor from vacuum on ownership change: {exception.Message}");
-            }
-        }
-
-        component.LocallyOwned = locallyOwned;
+        component.LocallyOwned = packet.OwnerId == LocalID;
     }
     
     private static bool FreeActorIdForGadget(ActorId actorId, IdentifiableType incomingType)

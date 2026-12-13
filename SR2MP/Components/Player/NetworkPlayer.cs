@@ -103,7 +103,8 @@ internal partial class NetworkPlayer : MonoBehaviour
         {
             localVac = GetComponent<PlayerItemController>()._vacuumItem.GetComponent<VacuumItem>();
             camera = GetComponent<SRCharacterController>()._cameraController.transform;
-            GetComponent<PlayerItemController>()._vacuumItem.AddComponent<NetworkPlayerSound>();
+            if (Main.Server.IsRunning)
+                localVac.gameObject.AddComponent<NetworkPlayerSound>();
         }
         else
         {

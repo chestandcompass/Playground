@@ -38,9 +38,12 @@ internal static class UpdateManager
         _ => "Check for updates"
     };
 
+    internal static bool CanActivate => !busy && !scheduled &&
+        state is "check" or "available" or "error";
+
     internal static void Activate()
     {
-        if (busy || scheduled) return;
+        if (!CanActivate) return;
         if (available != null) Schedule();
         else Check();
     }

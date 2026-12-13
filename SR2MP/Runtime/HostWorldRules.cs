@@ -4,6 +4,7 @@ using SR2MP.Handlers.Internal;
 using Il2CppMonomiPark.SlimeRancher.DataModel;
 using Il2CppMonomiPark.SlimeRancher.Options;
 using Il2CppMonomiPark.SlimeRancher.Persist;
+using Il2CppMonomiPark.SlimeRancher.UI.Options;
 using SR2MP.Packets.Internal;
 using SR2MP.Packets.Utils;
 using SR2MP.Shared.Managers;
@@ -152,7 +153,7 @@ internal static class HostWorldRules
             Check(director.TarrEnabled != tarr && director.FeralEnabled != feral && director.DamageMultiplier != damage
                 && changed.Revision > original.Revision, "host edits update all three gameplay rules and synchronized snapshot");
             smokeGuest = true;
-            Check(definitions.All(d => !GameState.GetGameSettingsModel().GetOptionModelFromDefinition(d).ShouldEnable()), "all three guest rule rows are disabled");
+            Check(definitions.All(d => !CanEdit(d)), "all three shared rules are locked for guests");
             var before = director.TarrEnabled;
             var beforeFeral = director.FeralEnabled;
             var beforeDamage = director.DamageMultiplier;
@@ -203,11 +204,59 @@ internal static class GuestRuleDetails
     }
 }
 
+[HarmonyPatch(typeof(OptionsItemViewHolder), nameof(OptionsItemViewHolder.BindData))]
+internal static class GuestRuleValueLabel
+{
+    internal static void Postfix(OptionsItemViewHolder __instance, IOptionsItemModel data)
+    {
+        var model = data?.TryCast<OptionsItemModel>();
+        if (model?.optionsItemDefinition is not { } definition || HostWorldRules.CanEdit(definition))
+            return;
+
+        var selector = __instance._control?.GetComponentInChildren<OptionsPresetSelector>(true);
+        var label = selector?._currentSelectionText;
+        if (!label) return;
+        // The disabled selector can retain its prefab's sample text.
+        label!.StringReference = NativeMenu.Text(model.Label, "Controlled by the host");
+        label.RefreshString();
+    }
+}
+
 [HarmonyPatch(typeof(OptionsItemModel), nameof(OptionsItemModel.ShouldEnable))]
 internal static class GuestRuleModelEnabled
 {
     internal static void Postfix(OptionsItemModel __instance, ref bool __result)
-    { if (!HostWorldRules.CanEdit(__instance.optionsItemDefinition)) __result = false; }
+    {
+        var definition = __instance.optionsItemDefinition;
+        if (__result && definition != null && !HostWorldRules.CanEdit(definition))
+            __result = false;
+    }
+}
+
+[HarmonyPatch(typeof(Il2CppMonomiPark.SlimeRancher.UI.Options.OptionsItemViewHolder),
+    nameof(Il2CppMonomiPark.SlimeRancher.UI.Options.OptionsItemViewHolder.SetEnabled))]
+internal static class GuestOptionsAvailability
+{
+    internal static void Prefix(Il2CppMonomiPark.SlimeRancher.UI.Options.OptionsItemViewHolder __instance,
+        ref bool shouldBeEnabled)
+    {
+        if (!HostWorldRules.GuestLocked) return;
+        var definition = __instance._model?.TryCast<OptionsItemModel>()?.optionsItemDefinition;
+        if (definition == null) return;
+        if (!HostWorldRules.CanEdit(definition))
+            shouldBeEnabled = false;
+        else if (!shouldBeEnabled && definition.ShouldDisplay())
+        {
+            if (definition.IsProfileSetting)
+            {
+                shouldBeEnabled = true;
+                return;
+            }
+            var tutorial = definition.TryCast<ToggleOptionDefinition>();
+            var target = GameContext.Instance.GameSettingsDirector.tutorialsEnabled;
+            shouldBeEnabled = tutorial?.TargetBool != null && target != null && tutorial.TargetBool.Pointer == target.Pointer;
+        }
+    }
 }
 
 // Also guard actual mutation methods: Apply/Reset must not bypass a disabled row.

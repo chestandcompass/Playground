@@ -10,7 +10,7 @@ internal static class OnPlayVacAudio
     // Note: You CAN rename cue by using [HarmonyArgument(0)] SECTR_AudioCue youNewName - Az
     public static void Postfix(SECTR_AudioCue cue)
     {
-        if (!FXManager.TryGetFXType(cue, out PlayerFXType fxType))
+        if (!Main.Server.IsRunning || !FXManager.TryGetFXType(cue, out PlayerFXType fxType))
         {
             return;
         }

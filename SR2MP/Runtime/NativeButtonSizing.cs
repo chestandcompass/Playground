@@ -54,7 +54,7 @@ public sealed class PlaygroundButtonSizing : MonoBehaviour
 
     public PlaygroundButtonSizing(IntPtr pointer) : base(pointer) { }
 
-    internal void Configure(TMP_Text text, UnityEngine.Localization.LocalizedString localizedCaption, bool enabled)
+    internal void Configure(TMP_Text text, UnityEngine.Localization.LocalizedString localizedCaption, bool enabled, bool centered = false)
     {
         if (!enabled)
         {
@@ -79,14 +79,15 @@ public sealed class PlaygroundButtonSizing : MonoBehaviour
                 else Groups[id] = (parentLayout, parentLayout.childAlignment, 1);
                 // Native rows start at the left edge of a narrow list. Right align
                 // growing entries so the extra width stays inside the screen.
-                parentLayout.childAlignment = (TextAnchor)(((int)parentLayout.childAlignment / 3) * 3 + 2);
+                parentLayout.childAlignment = (TextAnchor)(((int)parentLayout.childAlignment / 3) * 3 + (centered ? 1 : 2));
             }
             else
             {
                 // Some native menu containers position their rows explicitly and
                 // have no LayoutGroup. Keep each row's original right edge fixed.
-                rect.pivot = new Vector2(1, originalPivot.y);
-                rect.anchoredPosition = new Vector2(originalAnchorX + (1 - originalPivot.x) * originalBounds.x, rect.anchoredPosition.y);
+                var pivotX = centered ? .5f : 1f;
+                rect.pivot = new Vector2(pivotX, originalPivot.y);
+                rect.anchoredPosition = new Vector2(originalAnchorX + (pivotX - originalPivot.x) * originalBounds.x, rect.anchoredPosition.y);
             }
             layout = GetComponent<LayoutElement>();
             if (layout == null) layout = gameObject.AddComponent<LayoutElement>();
@@ -194,7 +195,7 @@ public sealed class PlaygroundButtonSizing : MonoBehaviour
 
 internal static class NativeButtonSizing
 {
-    internal static void Bind(Component button, UnityEngine.Localization.Components.LocalizeStringEvent localizedLabel)
+    internal static void Bind(Component button, UnityEngine.Localization.Components.LocalizeStringEvent localizedLabel, bool centered = false)
     {
         var custom = localizedLabel.StringReference.TableEntryReference.Key?.StartsWith("playground.", StringComparison.Ordinal) == true;
         var sizing = button.GetComponent<PlaygroundButtonSizing>();
@@ -202,7 +203,7 @@ internal static class NativeButtonSizing
         var text = localizedLabel.GetComponent<TMP_Text>() ?? localizedLabel.GetComponentInChildren<TMP_Text>(true);
         if (text == null) return;
         if (sizing == null) sizing = button.gameObject.AddComponent<PlaygroundButtonSizing>();
-        sizing.Configure(text, localizedLabel.StringReference, custom);
+        sizing.Configure(text, localizedLabel.StringReference, custom, centered);
     }
 }
 
@@ -223,5 +224,5 @@ internal static class MainMenuButtonSizingPatch
 [HarmonyPatch(typeof(PauseMenuButton), nameof(PauseMenuButton.BindItem))]
 internal static class PauseMenuButtonSizingPatch
 {
-    internal static void Postfix(PauseMenuButton __instance) => NativeButtonSizing.Bind(__instance, __instance._label);
+    internal static void Postfix(PauseMenuButton __instance) => NativeButtonSizing.Bind(__instance, __instance._label, centered: true);
 }

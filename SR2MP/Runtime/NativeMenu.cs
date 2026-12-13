@@ -11,6 +11,8 @@ using Il2CppMonomiPark.SlimeRancher.UI.MainMenu;
 using Il2CppMonomiPark.SlimeRancher.UI.Framework.Data;
 using Il2CppMonomiPark.SlimeRancher.UI.Pause;
 using Il2CppMonomiPark.SlimeRancher.UI;
+using Il2CppMonomiPark.SlimeRancher.Persist;
+using Il2CppMonomiPark.SlimeRancher.SceneManagement;
 using SR2MP.Shared.Managers;
 using SR2MP.Shared.Utils;
 using UnityEngine.Localization;
@@ -154,6 +156,26 @@ internal static class NativeMenu
         rect.pivot = new Vector2(.5f, 0);
         rect.sizeDelta = new Vector2(0, gameVersion.rectTransform.rect.height);
         rect.anchoredPosition = new Vector2(0, 3);
+
+        var notice = SessionGuard.TakeNotice();
+        if (notice == null) return;
+        var noticeObject = new GameObject("Multiplayer session notice");
+        var noticeLabel = noticeObject.AddComponent<Il2CppTMPro.TextMeshProUGUI>();
+        var noticeRect = noticeLabel.rectTransform;
+        noticeRect.SetParent(gameVersion.canvas.transform, false);
+        noticeRect.anchorMin = new Vector2(.1f, 1f);
+        noticeRect.anchorMax = new Vector2(.9f, 1f);
+        noticeRect.pivot = new Vector2(.5f, 1f);
+        noticeRect.sizeDelta = new Vector2(0, 80);
+        noticeRect.anchoredPosition = new Vector2(0, -22);
+        noticeLabel.font = gameVersion.font;
+        noticeLabel.fontSharedMaterial = gameVersion.fontSharedMaterial;
+        noticeLabel.fontSize = gameVersion.fontSize * 1.25f;
+        noticeLabel.alignment = Il2CppTMPro.TextAlignmentOptions.Center;
+        noticeLabel.color = Color.white;
+        noticeLabel.raycastTarget = false;
+        noticeLabel.text = PlaygroundLocalization.Translate(LocalizationSettings.SelectedLocale?.Identifier.Code, notice);
+        Object.Destroy(noticeObject, 12f);
     }
 
     internal static void AddEntry(MainMenuLandingRootUI menu)
@@ -175,8 +197,6 @@ internal static class NativeMenu
         var entry = Item("Multiplayer", ShowHome);
         menu._models.Insert(Math.Min(1, menu._models.Count), entry);
         SrLogger.LogMessage("Playground: installed native main-menu entry.");
-        var notice = SessionGuard.TakeNotice();
-        if (notice != null) Navigate(() => Page((notice, ShowHome), ("Back", ShowHome)), false);
     }
 
     private static PlaygroundMenuItem Item(string text, Action? action)
@@ -239,7 +259,8 @@ internal static class NativeMenu
         options.Add(("Create a world", CreateHost));
         options.Add(("My worlds", ShowWorlds));
         options.Add(("Join a friend", ShowJoin));
-        options.Add((UpdateManager.Caption, () => { UpdateManager.Activate(); ShowHome(); }));
+        options.Add((UpdateManager.Caption,
+            UpdateManager.CanActivate ? () => { UpdateManager.Activate(); ShowHome(); } : null));
         options.Add(("Back", Back));
         Page(options.ToArray());
         homeVisible = true;
@@ -553,10 +574,18 @@ internal static class NativeMenu
         Page(("Joining...", null));
         // Do not open NewGameOptionsUIRoot: guests do not configure the host's
         // world. Build the native default settings directly in guest-only storage.
-        var staging = GameContext.Instance.AutoSaveDirector.GetSaveToContinue();
         try
         {
-            if (staging != null && !staging.IsInvalid)
+            var director = GameContext.Instance.AutoSaveDirector;
+            Summary? staging = null;
+            // Continue relies on the loaded profile, which intentionally still
+            // belongs to the local player. Enumerate the redirected saves instead.
+            foreach (var group in director.AvailableGamesByGameName())
+                foreach (var save in group.Value)
+                    if (!save.IsInvalid && (staging == null || save.SaveTimestamp.CompareTo(staging.SaveTimestamp) > 0))
+                        staging = save;
+
+            if (staging != null)
             {
                 SrLogger.LogMessage("Playground: reusing guest staging save without world settings.");
                 GameContext.Instance.AutoSaveDirector.BeginLoad(staging.SaveIdentifier, null);
@@ -589,36 +618,14 @@ internal static class NativeMenu
         if(pendingJoin != null && CoopSaveManager.Role != "guest") pendingJoin=null;
         if (enteringWorld || (!pendingHost && pendingJoin == null)) yield break;
         enteringWorld = true;
-        var hiddenIntroCanvases = new List<(Canvas canvas, bool enabled)>();
-        GameObject? joiningDisplay = null;
         try
         {
         yield return new WaitForSceneGroupLoad();
         yield return new WaitFrames(5);
         var intro = Resources.FindObjectsOfTypeAll<Il2CppMonomiPark.SlimeRancher.UI.IntroSequence.IntroSequenceUIRoot>()
             .FirstOrDefault(p => p.gameObject.activeInHierarchy);
-        var nextFrame = 0f;
-        var introCanvases = pendingJoin != null && intro != null ? intro.GetComponentsInChildren<Canvas>(true) : null;
-        if (introCanvases != null)
-        {
-            joiningDisplay = GuestJoinLoading.Show(intro!.GetComponentInChildren<Il2CppTMPro.TMP_Text>(true));
-            foreach (var canvas in introCanvases)
-            {
-                hiddenIntroCanvases.Add((canvas, canvas.enabled));
-                canvas.enabled = false;
-            }
-        }
         while (intro != null && intro.gameObject.activeInHierarchy)
-        {
-            if (pendingJoin != null && intro._isInputEnabled && Time.realtimeSinceStartup >= nextFrame)
-            {
-                // Use the native progression path; forcing EndSequence can abort
-                // loading. Only guests bypass the local staging world's prologue.
-                nextFrame = Time.realtimeSinceStartup + 0.2f;
-                intro.NextOnPerformed(new Il2CppMonomiPark.SlimeRancher.Input.InputEventData { Value = 1 });
-            }
             yield return null;
-        }
         yield return new WaitForSceneGroupLoad();
         while (!GameHelpers.inGame) yield return null;
         if (pendingJoin != null) SrLogger.LogMessage("Playground: guest staging is ready; connecting to the selected host.");
@@ -632,8 +639,7 @@ internal static class NativeMenu
         }
         else if (pendingJoin != null)
         {
-            // Checkpoint the completed local intro before switching to host-bound
-            // guest storage, so subsequent joins can reuse this staging save.
+            // Keep the staging save reusable before switching to the host's slot.
             GameContext.Instance.AutoSaveDirector.SaveGameAndFlush();
             var code = pendingJoin;
             pendingJoin = null;
@@ -663,12 +669,16 @@ internal static class NativeMenu
         }
         finally
         {
-            if (joiningDisplay != null) Object.Destroy(joiningDisplay);
-            foreach (var (canvas, enabled) in hiddenIntroCanvases)
-                if (canvas != null) canvas.enabled = enabled;
             enteringWorld = false;
             joinLoading = false;
         }
+    }
+
+    internal static void UseDefaultGuestTransition(SceneLoadingParameters parameters)
+    {
+        if (pendingJoin != null && CoopSaveManager.Role == "guest"
+            && parameters?.TransitionType == SceneTransitionType.NEWGAME)
+            parameters.TransitionType = SceneTransitionType.DEFAULT;
     }
 
     private static void Back()
@@ -810,6 +820,30 @@ internal static class NativeMenu
     internal static void AddPause(PauseMenuRoot pause)
     {
         if (!CoopSaveManager.Enabled || pause._pausedItems.Count == 0) return;
+        var hasOptions = false;
+        var hasResume = false;
+        foreach (var model in pause._pausedItems)
+        {
+            hasOptions |= model.TryCast<OptionsPauseItemModel>() != null;
+            hasResume |= model.TryCast<ResumePauseItemModel>() != null;
+        }
+
+        if (CoopSaveManager.Role == "guest")
+        {
+            var template = pause._pausedItems[0].Label;
+            if (!hasResume)
+            {
+                var resume = new ResumePauseItemModel { label = Text(template, "Resume") };
+                pause._pausedItems.Insert(0, resume);
+            }
+            if (!hasOptions)
+            {
+                var options = new OptionsPauseItemModel { label = Text(template, "Options") };
+                pause._pausedItems.Add(new PlaygroundPauseItem(template, "Options", () =>
+                    MelonLoader.MelonCoroutines.Start(OpenGuestPauseOptions(pause, options))));
+            }
+        }
+
         var caption = Main.Server.IsRunning ? "Copy invitation code"
             : "Save and disconnect";
         var item = new PlaygroundPauseItem(pause._pausedItems[0].Label, caption, () =>
@@ -848,6 +882,52 @@ internal static class NativeMenu
             items.Cast<Il2CppSystem.Collections.Generic.IReadOnlyList<Il2CppMonomiPark.SlimeRancher.UI.Pause.Model.IMenuLabelItem>>());
         pause._pauseItemList.Interface.DataProvider = provider.Cast<IListViewDataProviderBase>();
     }
+
+    private static IEnumerator OpenGuestPauseOptions(PauseMenuRoot pause, OptionsPauseItemModel options)
+    {
+        var existingGroup = pause.GetComponent<CanvasGroup>();
+        var group = existingGroup ? existingGroup : pause.gameObject.AddComponent<CanvasGroup>();
+        var alpha = group.alpha;
+        var interactable = group.interactable;
+        var blocksRaycasts = group.blocksRaycasts;
+        group.alpha = 0;
+        group.interactable = false;
+        group.blocksRaycasts = false;
+        try
+        {
+            options.InvokeBehavior();
+            var deadline = Time.realtimeSinceStartup + 5f;
+            while (pause && !UnityEngine.SceneManagement.SceneManager.GetSceneByName("MenuLayer_Options").isLoaded
+                && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            yield return null;
+            var optionsRoot = Resources.FindObjectsOfTypeAll<Il2CppMonomiPark.SlimeRancher.UI.Options.OptionsUIRoot>()
+                .FirstOrDefault(candidate => candidate.isActiveAndEnabled);
+            if (optionsRoot != null)
+            {
+                optionsRoot.FocusUI();
+                optionsRoot.optionsAdapterView.RefreshEnabled();
+            }
+            while (pause && UnityEngine.SceneManagement.SceneManager.GetSceneByName("MenuLayer_Options").isLoaded)
+                yield return null;
+        }
+        finally
+        {
+            if (group)
+            {
+                group.alpha = alpha;
+                group.interactable = interactable;
+                group.blocksRaycasts = blocksRaycasts;
+                if (!existingGroup) Object.Destroy(group);
+            }
+        }
+    }
+}
+
+[HarmonyPatch(typeof(Il2CppMonomiPark.SlimeRancher.SceneManagement.SceneLoader), nameof(Il2CppMonomiPark.SlimeRancher.SceneManagement.SceneLoader.LoadSceneGroup))]
+internal static class GuestStagingTransitionPatch
+{
+    internal static void Prefix(SceneLoadingParameters parameters) => NativeMenu.UseDefaultGuestTransition(parameters);
 }
 
 [HarmonyPatch(typeof(MainMenuLandingRootUI), nameof(MainMenuLandingRootUI.CreateModels))]

@@ -10,22 +10,15 @@ internal sealed class ForceTimeScale : MonoBehaviour
 
     public void Update()
     {
+        // After joining, native guest menus must be free to pause their local
+        // simulation. The host continues to own and advance the shared world.
+        if (Main.Client.IsJoined)
+            return;
+
         if (!Main.Server.IsRunning && !Main.Client.IsConnected)
             return;
 
-        if (GameContext.Instance.InputDirector._paused.Map.enabled)
-        {
-            Cursor.visible = true;
-            Cursor.lockState = CursorLockMode.None;
-        }
-        else
-        {
-            Cursor.visible = false;
-            Cursor.lockState = CursorLockMode.Locked;
-        }
-
         var loading = SystemContext.Instance.SceneLoader.IsSceneLoadInProgress;
-
         UnityEngine.Time.timeScale = loading ? LoadingTimeScale : TimeScale;
     }
 }

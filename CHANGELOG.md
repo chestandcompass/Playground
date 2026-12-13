@@ -2,6 +2,14 @@
 
 Experimental Ranch Pals previews for Slime Rancher 2 on Windows.
 
+## Preview 31 — guest menus and joining
+
+- Restore access to local options and native pause menus for guests.
+- Use the standard game loading screen when joining a friend.
+- Let the game manage the mouse cursor in menus and during play.
+
+Known issue: the guest’s first-person Vacpack suction effect can stop animating during sustained use.
+
 ## Preview 27 — smoother co-op and guest settings
 
 - Reduce brief freezes when players see slimes and plorts moving across the world.

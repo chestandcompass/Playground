@@ -12,6 +12,11 @@ internal sealed class PlayerFXHandler : BasePacketHandler<PlayerFXPacket>
 {
     protected override bool Handle(PlayerFXPacket packet, IPEndPoint? _)
     {
+        // Guest Vacpack visuals and audio come from the local game. The remote
+        // player's pose is driven independently by their movement packet.
+        if (!IsServerSide && packet.FX != PlayerFXType.WaterSplash)
+            return false;
+
         HandlingPacket = true;
 
         try
