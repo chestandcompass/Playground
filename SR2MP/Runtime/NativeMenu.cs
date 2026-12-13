@@ -128,6 +128,34 @@ internal static class NativeMenu
         return translated;
     }
 
+    internal static void AddVersionLabel()
+    {
+        const string labelName = "Ranch Pals Version Label";
+        var gameVersion = Resources.FindObjectsOfTypeAll<Il2CppTMPro.TextMeshProUGUI>()
+            .FirstOrDefault(label => label.name == "Version Label" &&
+                label.gameObject.scene.name == "MainMenuUI");
+        if (!gameVersion || gameVersion.transform.Find(labelName))
+            return;
+
+        var labelObject = new GameObject(labelName);
+        labelObject.transform.SetParent(gameVersion.transform, false);
+        var label = labelObject.AddComponent<Il2CppTMPro.TextMeshProUGUI>();
+        label.font = gameVersion.font;
+        label.fontSharedMaterial = gameVersion.fontSharedMaterial;
+        label.fontSize = gameVersion.fontSize;
+        label.alignment = gameVersion.alignment;
+        label.color = Color.white;
+        label.raycastTarget = false;
+        label.text = $"Ranch Pals {BuildInfo.Version} preview {BuildInfo.UpdateBuild}";
+
+        var rect = label.rectTransform;
+        rect.anchorMin = new Vector2(0, 1);
+        rect.anchorMax = Vector2.one;
+        rect.pivot = new Vector2(.5f, 0);
+        rect.sizeDelta = new Vector2(0, gameVersion.rectTransform.rect.height);
+        rect.anchoredPosition = new Vector2(0, 3);
+    }
+
     internal static void AddEntry(MainMenuLandingRootUI menu)
     {
         LandingGeneration++;

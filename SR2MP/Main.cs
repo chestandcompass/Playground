@@ -210,6 +210,7 @@ public sealed class Main : MelonMod
                 InitializePlayer("BeatrixMainMenu", 0.85f);
                 break;
             case "MainMenuUI":
+                NativeMenu.AddVersionLabel();
                 UpdateManager.Check();
                 break;
         }
