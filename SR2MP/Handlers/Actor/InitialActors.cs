@@ -129,7 +129,12 @@ internal sealed class ActorsLoadHandler : BasePacketHandler<InitialActorsPacket>
     private static void SpawnInitialActors(InitialActorsPacket packet)
     {
         GameState._actorIdProvider._nextActorId = packet.StartingActorID;
-        GameState.world.worldTime = packet.WorldTime;
+        // The actor snapshot can arrive after a newer clock update from the host.
+        if (!Main.Client.HasHostClock && double.IsFinite(packet.WorldTime))
+        {
+            GameState.world.worldTime = packet.WorldTime;
+            Main.Client.HasHostClock = true;
+        }
 
         foreach (var actor in packet.Actors)
         {

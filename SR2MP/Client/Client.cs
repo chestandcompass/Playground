@@ -55,6 +55,7 @@ public sealed class SR2MPClient
     /// Gets a value indicating whether the client is currently fully in a world
     /// </summary>
     internal bool IsJoined => isConnected && connectionAcknowledged;
+    internal bool HasHostClock { get; set; }
 
     /// <summary>
     /// Gets a value indicating the client's identifier.
@@ -173,6 +174,7 @@ public sealed class SR2MPClient
 
             packetManager.RegisterHandlers(Main.Core);
 
+            HasHostClock = false;
             isConnected = true;
             connectionAcknowledged = false;
 

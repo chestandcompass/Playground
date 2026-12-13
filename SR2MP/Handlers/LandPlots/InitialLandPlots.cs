@@ -17,7 +17,11 @@ internal sealed class InitialLandPlotsHandler : BasePacketHandler<InitialLandPlo
     {
         foreach (var plot in packet.LandPlots)
         {
-            var model = GameState.landPlots[plot.ID];
+            if (!GameState.landPlots.TryGetValue(plot.ID, out var model))
+            {
+                SrLogger.LogWarning($"Initial land plot {plot.ID} is missing in the guest world.");
+                continue;
+            }
 
             if (model.gameObj)
             {

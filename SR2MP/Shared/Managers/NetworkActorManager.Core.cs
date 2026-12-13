@@ -140,6 +140,7 @@ internal sealed partial class NetworkActorManager
     {
         var boundsSize = new Vector3(600, 1250, 600);
         var bounds = new Bounds(SceneContext.Instance.player.transform.position, boundsSize);
+        var guestTransfersRemaining = 16;
 
         foreach (var actor in Actors.Values.ToArray())
         {
@@ -180,6 +181,8 @@ internal sealed partial class NetworkActorManager
                 var packet = new ActorTransferPacket { ActorId = actorId, OwnerId = LocalID };
                 ApplyOwnership(packet);
                 Main.SendToAllOrServer(packet);
+                if (!Main.Server.IsRunning && --guestTransfersRemaining == 0)
+                    break;
             }
             catch { /* ignored */ }
         }

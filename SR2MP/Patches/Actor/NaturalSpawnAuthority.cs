@@ -14,12 +14,23 @@ internal static class NaturalSpawnAuthority
     internal static bool CanActivateSpawner(DirectedActorSpawner spawner)
     {
         if (CanSpawnWildActors()) return true;
-        if (!Main.Client.IsJoined) return false;
+        if (!Main.Client.IsJoined || !spawner || SystemContext.Instance.SceneLoader.IsSceneLoadInProgress)
+            return false;
 
         // Never grant a guest permission using stale or missing peer positions.
         // Leave native spawn checks in control of whether the area is active.
-        return PlayerManager.CanActivateGuestSpawner(spawner.transform.position,
-            GuestSpawnBuffer + Mathf.Max(0, spawner.Radius), UnityEngine.Time.realtimeSinceStartup);
+        try
+        {
+            var transform = spawner.transform;
+            return transform && PlayerManager.CanActivateGuestSpawner(transform.position,
+                GuestSpawnBuffer + Mathf.Max(0, spawner.Radius), UnityEngine.Time.realtimeSinceStartup);
+        }
+        catch (Il2CppInterop.Runtime.Il2CppException ex) when
+            (ex.Message.Contains("The component is not attached to any game object"))
+        {
+            // Unity can invoke the continuation while tearing down a spawner.
+            return false;
+        }
     }
 
     internal static bool CanProduce(Component source)

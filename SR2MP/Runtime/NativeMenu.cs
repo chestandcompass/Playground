@@ -518,7 +518,8 @@ internal static class NativeMenu
         if (joinLoading) return;
         lanVisible = false;
         LanDiscovery.StopBrowsing();
-        CoopSaveManager.SelectRole("guest");
+        // Keep the active local profile settings while routing guest save files separately.
+        CoopSaveManager.SelectRole("guest", loadProfile: false);
         pendingJoin = code;
         joinLoading = true;
         Page(("Joining...", null));
